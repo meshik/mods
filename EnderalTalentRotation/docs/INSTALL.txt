@@ -1,0 +1,44 @@
+Enderal Talent Rotation 0.5.0 preview 2
+
+Target
+  Steam Enderal Special Edition 2.1.4.4, Skyrim SE runtime 1.7.104.0.
+  Requires the bundled SKSE and SkyUI, Address Library for this runtime,
+  powerofthree's Papyrus Extender for this runtime, and Dual Casting Fix
+  1.0.1 (the 1.7.99+ option). These dependencies are installed separately
+  wherever they are missing.
+
+Installation
+  Install this ZIP through MO2 or Vortex and enable Enderal Talent Rotation.esp.
+  Manual installation uses the archive root as Data. Use a disposable save or
+  profile for the preview. The MCM starts with automation off and no selections.
+  The package supplies a version-specific addition to Enderal's native cooldown
+  PEX. Check loose-file conflicts on _00e_game_talentcooldownsc.pex before use.
+  Mods that replace it or change the reviewed shouts or effects need compatibility
+  review. Other Enderal builds and custom cooldown frameworks are outside the
+  preview's scope.
+
+Smoke test
+  1. Use a disposable save with two learned talents such as Focus and Rocksolid.
+     Open the MCM, verify the starting settings, and select both talents.
+  2. Manually cast one before combat. Enable automation and start a long fight.
+     Check that the other triggers after the delay and that the first waits for
+     its own cooldown. Check that the equipped talent stays the same.
+  3. With an automated talent equipped, try it manually during cooldown, then
+     after it expires. Repeat with an unequipped auto talent, by equipping it
+     immediately after activation. Compare its cooldown with a normal cast.
+  4. Test movement, melee, and dual-casting as a buff triggers. Leave and re-enter
+     combat. Test both posture toggles and zero delay. Press F10 to stop new casts.
+  5. Save and reload on the disposable character. Reopen the MCM and check
+     choices and settings. Repeat at a higher memory rank and after respec.
+
+Upgrade and removal
+  Preview 2 fixes talent selection initialization. Replace the preview 1 files
+  while the game is closed and reload your existing save.
+  There is no upgrade path from the earlier development scaffolds. To remove
+  this preview, disable automation and return to a save made before installing
+  it. On a mod-managed profile, remove this ZIP as a separate mod. When removing
+  manually, restore any previous winner for the cooldown PEX.
+
+Validation status
+  Offline preview. Runtime behavior, initialization on saves, timing, and
+  coexistence with manual activation still need the smoke tests above.

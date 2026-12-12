@@ -1,0 +1,45 @@
+Talent,Origin,Local FormID,Decision,Reason
+Focus,Skyrim.esm,07FB42,Included,Self mana-cost perk with rank-conditioned durations and normal effect cleanup
+Rocksolid,Skyrim.esm,066839,Included,Temporary self damage reduction. The memory is called Tower of Strength
+Iron Maiden,Skyrim.esm,066838,Included,Temporary self reactive reflect. The original effect handles incoming melee hits and set bonuses
+Assassination,Skyrim.esm,07FB43,Included,Temporary self sneak and combat perk with rank-conditioned duration and a shader
+Tempest,Skyrim.esm,07FB41,Included,Temporary melee perk and shader. Cooldown overlap at rank one requires engine verification
+Archaic Might,Skyrim.esm,013E07,Excluded,Offensive shockwave and knockback
+Ghostwalk,Skyrim.esm,0399D9,Excluded,Target acquisition and teleport
+Eye of the Storm,Skyrim.esm,03A473,Excluded,Slow time plus a placed failsafe explosion and temporary ability
+Devour Soul,Skyrim.esm,03C60C,Excluded,Corpse targeting and native failure cooldown reset
+Flash Powder,Skyrim.esm,03C6B3,Excluded,Area blind and disengagement
+Psionic Veil,Skyrim.esm,03C6BD,Excluded,Recasts can overlap base Sneak writes and restoration. Invisibility is primarily situational
+Dimension Rift,Skyrim.esm,03C6CF,Excluded,Aimed projectile and native failure cooldown reset
+Arctic Wind,Skyrim.esm,03C78A,Excluded,Directional frost attack
+Glacial Bomb,Skyrim.esm,043A12,Excluded,Thrown area attack
+Onslaught,Skyrim.esm,043FDE,Excluded,Player lunge and offensive effects
+Meditation,Skyrim.esm,05C231,Excluded,Progression and travel utility
+Snake Tongue Oil,Skyrim.esm,05C232,Excluded,Area placement and ignition
+Fire Arrow,Skyrim.esm,05C233,Excluded,Bow and ammunition interaction
+Skaraggian Stance,Skyrim.esm,066832,Excluded,Persistent stance toggle and tradeoffs
+Qyranian Stance,Skyrim.esm,066834,Excluded,Persistent stance toggle and tradeoffs
+Blade Dance,Skyrim.esm,066836,Excluded,Offensive cloak with hit monitors and a shared resettable hit counter
+Starling Dummy,Skyrim.esm,066837,Excluded,Placement and secondary activation
+Entropic Blood,Skyrim.esm,06954F,Excluded,Targeted control and conditional cooldown changes
+Well of Life,Skyrim.esm,0B6E5F,Excluded,Changes essential status and forces third person on bleedout
+Shock Nova,Skyrim.esm,10D1BA,Excluded,Radial attack and potential collateral damage
+Psionic Stinger,Enderal - Forgotten Stories.esm,01CABF,Excluded,Offensive aimed effect
+Summon Apparition,Enderal - Forgotten Stories.esm,01E93E,Excluded,Apparition and talisman lifecycle plus Arcane Fever
+Net of Souls,Enderal - Forgotten Stories.esm,01E97C,Excluded,Soul-collection utility
+Transmute,Enderal - Forgotten Stories.esm,01E983,Excluded,Corpse targeting
+Call Apparition,Enderal - Forgotten Stories.esm,01EC77,Excluded,Apparition positioning utility
+Unleashed Fury,Enderal - Forgotten Stories.esm,024101,Excluded,Directional fire attack
+Transform Back,Enderal - Forgotten Stories.esm,029B9F,Excluded,Transformation
+Portable Laboratory,Enderal - Forgotten Stories.esm,02EA97,Excluded,Crafting and placement
+Call of the Hunt,Enderal - Forgotten Stories.esm,02EA9F,Excluded,Wolf-form-only
+Detoxification,Enderal - Forgotten Stories.esm,02EAA0,Excluded,Wolf-form and consumable interactions
+Switch Instinct,Enderal - Forgotten Stories.esm,02EFD8,Excluded,Wolf-form toggle
+Colossus,Enderal - Forgotten Stories.esm,02F19A,Excluded,Form-dependent affinity
+United Souls,Enderal - Forgotten Stories.esm,02F1AD,Excluded,Apparition transformation
+Massacre,Enderal - Forgotten Stories.esm,02F395,Excluded,Form-dependent affinity
+Wolf Blood,Enderal - Forgotten Stories.esm,029BCD,Excluded,Transformation and chymica
+Blessing of the Discipline,Memory power,,Excluded,Arcane Fever utility
+Nightwolf and Stalk,Affinity or memory passives,,Excluded,Form-dependent passive mechanics
+Spectral Arrows and other affinity procs,Affinity or passive,,Excluded,Trigger as part of their original abilities
+NPC creature voice attacks,Records reserved for NPCs,,Excluded,NPC-only combat records

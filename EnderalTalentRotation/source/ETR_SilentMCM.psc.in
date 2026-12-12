@@ -1,0 +1,407 @@
+Scriptname ETR_SilentMCM extends SKI_ConfigBase
+{Silent talent automation. Build template: requires reviewed local Enderal bridge and catalog.}
+
+Bool enabled = False
+Bool pauseSneak = True
+Bool requireDrawn = True
+Float startDelay = 2.0
+Bool[] selected
+Int[] optionIds
+Int enableId = -1
+Int sneakId = -1
+Int drawnId = -1
+Int delayId = -1
+Int clearId = -1
+Bool busy = False
+Bool inEncounter = False
+Float enteredAt = 0.0
+Float manualUntil = 0.0
+Int epoch = 0
+Int nextIndex = 0 ; tie-breaker only; cooldowns remain independent
+String statusText = "Disabled"
+
+; Build-time catalog: slots are stable within one reviewed build.
+@CATALOG@
+
+; Bridge methods generated only from reviewed local cooldown API.
+@BRIDGE@
+
+Int Function GetVersion()
+    return 1
+EndFunction
+
+Event OnConfigInit()
+    ModName = "Enderal Talent Rotation - Silent"
+    Pages = new String[1]
+    Pages[0] = "Combat talents"
+    EnsureSettings()
+EndEvent
+
+Event OnGameReload()
+    Parent.OnGameReload()
+    epoch += 1
+    UnregisterForUpdate()
+    busy = False
+    inEncounter = False
+    enteredAt = 0.0
+    manualUntil = 0.0
+    nextIndex = 0
+    EnsureSettings()
+    UnregisterForActorAction(3)
+    UnregisterForActorAction(4)
+    UnregisterForKey(68)
+    if SKSE.GetVersion() > 0
+        RegisterForActorAction(3)
+        RegisterForActorAction(4)
+        RegisterForKey(68)
+        if enabled
+            Schedule(0.5)
+        endif
+    else
+        enabled = False
+        statusText = "SKSE unavailable"
+    endif
+EndEvent
+
+Function EnsureSettings()
+    if selected == None
+        selected = new Bool[16]
+    endif
+EndFunction
+
+Bool Function HasSelection()
+    Int i = 0
+    while i < CatalogSize()
+        if selected[i]
+            return True
+        endif
+        i += 1
+    endwhile
+    return False
+EndFunction
+
+Function Schedule(Float interval)
+    UnregisterForUpdate()
+    if enabled && HasSelection()
+        RegisterForSingleUpdate(interval)
+    endif
+EndFunction
+
+Function StopWithReason(String reason)
+    enabled = False
+    epoch += 1
+    UnregisterForUpdate()
+    statusText = reason
+    Debug.Trace("[ETR Silent] " + reason)
+    Debug.Notification("ETR: " + reason)
+EndFunction
+
+Function SetEnabled(Bool value)
+    epoch += 1
+    enabled = value
+    inEncounter = False
+    if enabled
+        statusText = "Enabled"
+    else
+        statusText = "Disabled"
+    endif
+    if !busy
+        Schedule(0.5)
+    endif
+EndFunction
+
+Event OnKeyDown(Int keyCode)
+    if keyCode == 68 && !Utility.IsInMenuMode() && !UI.IsMenuOpen("Console")
+        SetEnabled(!enabled)
+        Debug.Notification("ETR: " + statusText)
+    endif
+EndEvent
+
+Event OnActorAction(Int actionType, Actor akActor, Form source, Int slot)
+    if akActor == Game.GetPlayer() && (source as Shout) != None
+        ; Do not compete with a normal manual shout in progress.
+        manualUntil = Utility.GetCurrentRealTime() + 2.0
+    endif
+EndEvent
+
+Bool Function IsLearned(Actor player, Int idx)
+    Shout s = CatalogShout(idx)
+    if !s || !player.HasSpell(s)
+        return False
+    endif
+    WordOfPower word = s.GetNthWordOfPower(0)
+    if !word || !Game.IsWordUnlocked(word)
+        return False
+    endif
+    return HasGrantPerk(player, idx)
+EndFunction
+
+Bool Function SafeNow(Actor player)
+    if !player || !player.Is3DLoaded() || player.IsDead() || !player.IsInCombat()
+        return False
+    endif
+    if !AllowedRace(player.GetRace()) || player.IsBleedingOut() || player.IsUnconscious() || player.IsSwimming() || player.IsOnMount() || player.IsInKillMove()
+        return False
+    endif
+    if !Game.IsFightingControlsEnabled() || !Game.IsMovementControlsEnabled()
+        return False
+    endif
+    if pauseSneak && player.IsSneaking()
+        return False
+    endif
+    if requireDrawn && !player.IsWeaponDrawn()
+        return False
+    endif
+    if Utility.IsInMenuMode() || UI.IsMenuOpen("Dialogue Menu") || UI.IsMenuOpen("Console") || UI.IsMenuOpen("Journal Menu") || UI.IsMenuOpen("InventoryMenu") || UI.IsMenuOpen("MagicMenu") || UI.IsMenuOpen("FavoritesMenu") || UI.IsMenuOpen("MapMenu") || UI.IsMenuOpen("Loading Menu") || UI.IsMenuOpen("TweenMenu") || UI.IsMenuOpen("ContainerMenu") || UI.IsMenuOpen("BarterMenu") || UI.IsMenuOpen("Crafting Menu")
+        return False
+    endif
+    return Utility.GetCurrentRealTime() >= manualUntil
+EndFunction
+
+Bool Function SafeSpell(Spell effectSpell)
+    if !effectSpell || effectSpell.IsHostile()
+        return False
+    endif
+    Int n = effectSpell.GetNumEffects()
+    if n <= 0 || n > 32
+        return False
+    endif
+    Int i = 0
+    while i < n
+        MagicEffect m = effectSpell.GetNthEffectMagicEffect(i)
+        ; SKSE delivery 0 is self. Reject other delivery modes at runtime too.
+        if !m || m.GetDeliveryType() != 0 || m.GetCastingType() != 1
+            return False
+        endif
+        i += 1
+    endwhile
+    return True
+EndFunction
+
+Event OnUpdate()
+    if busy
+        return
+    endif
+    busy = True
+    Int token = epoch
+    Float nextUpdate = Tick(token)
+    busy = False
+    Schedule(nextUpdate)
+EndEvent
+
+Float Function Tick(Int token)
+    if !enabled || !HasSelection()
+        inEncounter = False
+        return 0.5
+    endif
+    Actor player = Game.GetPlayer()
+    if !player || !player.IsInCombat()
+        inEncounter = False
+        return 0.5
+    endif
+    Float now = Utility.GetCurrentRealTime()
+    if !inEncounter || now < enteredAt
+        enteredAt = now
+        inEncounter = True
+    endif
+    if now - enteredAt < startDelay || !SafeNow(player)
+        return 0.5
+    endif
+    _00E_Game_TalentCooldownSC cd = FindCooldown(player)
+    if !cd
+        StopWithReason("Native cooldown effect unavailable")
+        return 0.5
+    endif
+    Int n = CatalogSize()
+    Int visited = 0
+    Int idx = nextIndex
+    if idx < 0 || idx >= n
+        idx = 0
+    endif
+    while visited < n
+        if selected[idx] && IsLearned(player, idx)
+            Shout s = CatalogShout(idx)
+            Float remaining = ReadRecovery(cd, s)
+            if remaining < 0.0
+                StopWithReason("Invalid native recovery")
+                return 0.5
+            endif
+            if remaining <= 0.0
+                ; Enderal's normal short-press word is only used after explicit review.
+                Spell effectSpell = s.GetNthSpell(0)
+                Float duration = NativeRecoveryForCast(player, s)
+                if !SafeSpell(effectSpell) || duration <= 0.0 || duration > 86400.0
+                    StopWithReason("Unsafe spell or invalid recovery")
+                    return 0.5
+                endif
+                if token != epoch || !enabled || !selected[idx] || !IsLearned(player, idx) || !SafeNow(player)
+                    return 0.5
+                endif
+                if ReadRecovery(cd, s) != 0.0
+                    return 0.25
+                endif
+                ; Reserve native cooldown before applying an effect. Never reset it
+                ; on failure: a failed activation must not cause a cast storm.
+                cd.SetShoutRecoveryTime(s, duration)
+                if ReadRecovery(cd, s) <= 0.0
+                    StopWithReason("Native cooldown write not confirmed")
+                    return 0.5
+                endif
+                if token != epoch || !enabled || !SafeNow(player)
+                    return 0.5
+                endif
+                effectSpell.Cast(player, player)
+                statusText = "Requested " + s.GetName()
+                nextIndex = idx + 1
+                if nextIndex >= n
+                    nextIndex = 0
+                endif
+                ; One spell per update, no animation calls or input injection.
+                return 0.25
+            endif
+        endif
+        visited += 1
+        idx += 1
+        if idx >= n
+            idx = 0
+        endif
+    endwhile
+    return 0.5
+EndFunction
+
+Event OnPageReset(String page)
+    EnsureSettings()
+    SetCursorFillMode(TOP_TO_BOTTOM)
+    optionIds = new Int[16]
+    Int i = 0
+    while i < 16
+        optionIds[i] = -1
+        i += 1
+    endwhile
+    AddHeaderOption("Silent combat activation")
+    enableId = AddToggleOption("Enable automation", enabled)
+    AddTextOption("Status", statusText, OPTION_FLAG_DISABLED)
+    AddTextOption("Emergency toggle", "F10", OPTION_FLAG_DISABLED)
+    clearId = AddTextOption("Clear selection", "Clear")
+    AddHeaderOption("Combat conditions")
+    sneakId = AddToggleOption("Pause while sneaking", pauseSneak)
+    drawnId = AddToggleOption("Require weapons drawn", requireDrawn)
+    delayId = AddSliderOption("Combat start delay", startDelay, "{1} sec")
+    AddHeaderOption("Learned combat talents")
+    Actor player = Game.GetPlayer()
+    i = 0
+    Int visible = 0
+    while i < CatalogSize()
+        Shout s = CatalogShout(i)
+        if s && player && (selected[i] || IsLearned(player, i))
+            String label = s.GetName()
+            if !IsLearned(player, i)
+                label = label + " (unlearned)"
+            endif
+            optionIds[i] = AddToggleOption(label, selected[i])
+            visible += 1
+        endif
+        i += 1
+    endwhile
+    if visible == 0
+        AddTextOption("No eligible learned talents", "", OPTION_FLAG_DISABLED)
+    endif
+EndEvent
+
+Event OnOptionSelect(Int option)
+    if option == enableId
+        SetEnabled(!enabled)
+    elseif option == sneakId
+        pauseSneak = !pauseSneak
+    elseif option == drawnId
+        requireDrawn = !requireDrawn
+    elseif option == clearId
+        Int j = 0
+        while j < 16
+            selected[j] = False
+            j += 1
+        endwhile
+    else
+        Int idx = FindOption(option)
+        if idx >= 0
+            selected[idx] = !selected[idx]
+        endif
+    endif
+    epoch += 1
+    if !busy
+        Schedule(0.5)
+    endif
+    ForcePageReset()
+EndEvent
+
+Int Function FindOption(Int option)
+    if optionIds == None || option < 0
+        return -1
+    endif
+    Int i = 0
+    while i < CatalogSize()
+        if optionIds[i] == option
+            return i
+        endif
+        i += 1
+    endwhile
+    return -1
+EndFunction
+
+Event OnOptionDefault(Int option)
+    if option == enableId
+        SetEnabled(False)
+    elseif option == sneakId
+        pauseSneak = True
+    elseif option == drawnId
+        requireDrawn = True
+    elseif option == delayId
+        startDelay = 2.0
+    else
+        Int idx = FindOption(option)
+        if idx >= 0
+            selected[idx] = False
+        endif
+    endif
+    epoch += 1
+    if !busy
+        Schedule(0.5)
+    endif
+    ForcePageReset()
+EndEvent
+
+Event OnOptionSliderOpen(Int option)
+    if option == delayId
+        SetSliderDialogStartValue(startDelay)
+        SetSliderDialogDefaultValue(2.0)
+        SetSliderDialogRange(0.0, 30.0)
+        SetSliderDialogInterval(0.5)
+    endif
+EndEvent
+
+Event OnOptionSliderAccept(Int option, Float value)
+    if option == delayId
+        if value < 0.0
+            value = 0.0
+        elseif value > 30.0
+            value = 30.0
+        endif
+        startDelay = value
+        epoch += 1
+        SetSliderOptionValue(option, value, "{1} sec")
+    endif
+EndEvent
+
+Event OnOptionHighlight(Int option)
+    if option == enableId
+        SetInfoText("Automatically cast selected self-targeted combat talents. Their own native cooldowns govern reuse.")
+    elseif option == sneakId
+        SetInfoText("Uncheck to permit activation while sneaking.")
+    elseif option == drawnId
+        SetInfoText("Uncheck to permit activation with weapons sheathed.")
+    elseif option == delayId
+        SetInfoText("Delay once after entering combat; zero means no configured delay.")
+    elseif option == clearId
+        SetInfoText("Remove selections without changing any current effect or cooldown.")
+    endif
+EndEvent

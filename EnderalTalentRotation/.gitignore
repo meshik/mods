@@ -1,0 +1,11 @@
+# Keep private local inputs and generated work out of Git.
+/local/
+/build/
+/dist/
+/vendor/
+/extracted/
+/review.json
+/local-config.json
+ETR-local-inputs-*.zip
+__pycache__/
+*.pyc
