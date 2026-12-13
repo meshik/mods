@@ -13,4 +13,4 @@ Build a project into its own `dist/` folder before publication. Installer ZIPs u
 
 For Nexus publication, verify the credits, asset permissions, dependency versions, and the AI disclosure rules in effect on the upload date. Keep proprietary game inputs, third-party packages, and personal settings outside version control. [Nexus file submission guidelines](https://help.nexusmods.com/article/28-file-submission-guidelines)
 
-See [Nexus release notes](docs/NEXUS.md) for upload copy and the Lorica permission assessment.
+Open the [Nexus publishing kit](docs/nexus/START-HERE.md) for the upload steps, page copy, covers, and release checks for all four projects.

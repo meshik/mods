@@ -64,7 +64,10 @@ EndFunction
 Function RefreshWatching()
     Bool ready = enabled && HasSelection()
     If ready
-        If SKSE.GetPluginVersion("Dual Casting Fix") < 1
+        If SKSE.GetPluginVersion("Enderal Talent Rotation") < 1
+            rotationStatus = "Talent Rotation DLL missing or incompatible"
+            ready = False
+        ElseIf SKSE.GetPluginVersion("Dual Casting Fix") < 1
             rotationStatus = "Dual Casting Fix required"
             ready = False
         ElseIf SKSE.GetPluginVersion("powerofthree's Papyrus Extender") < 1
@@ -215,7 +218,7 @@ Float Function Tick(Int token)
         watching = False
         UnregisterForActorAction(3)
         UnregisterForActorAction(4)
-        rotationStatus = "Cooldown bridge missing or overridden"
+        rotationStatus = "Enderal cooldown script is incompatible or overridden"
         Return 1.0
     EndIf
 

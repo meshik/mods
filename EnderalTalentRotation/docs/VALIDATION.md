@@ -1,5 +1,12 @@
 # Validation
 
+## Preview 4 standard installation
+
+- The Data-relative ZIP contains the ESP, SEQ, ETR controller and Windows x64 SKSE DLL. It can be installed directly through a mod manager. The DLL has the two required SKSE exports and only imports Windows system libraries. The ESP and SEQ match the xEdit-validated Preview 2 files byte for byte.
+- Inspection of the installed Steam executable confirmed that the script linker calls `CompiledScriptLoader::GetClass` through slot 3 and that the parser reads via the store's virtual methods and byte-swap flag. The DLL checks the executable metadata, expected slot and loader fingerprint before redirecting the call. It applies the bridge only to the hash-matching cooldown script selected by the game.
+- The native test exercised the compiled adapter with a fake engine store and the genuine PEX. It covered unrelated script passthrough, the stock PEX, parser rejection, a different PEX hash, and runtime mismatch. SkQE found exactly three added methods versus stock, reported semantic equivalence with the independently compiled bridge, and passed the PEX rewrite check. The eight plugin and controller tests passed.
+- Real SKSE startup and gameplay remain pending. The standalone adapter test exercises the same patch and stream code that ships in the DLL.
+
 ## Build and offline checks
 
 - Steam app 976620, build 26202463, English. Installed Enderal SE 2.1.4.4, runtime 1.7.104.0, and SKSE 2.3.1 beta. The active plugin list was read from the Enderal profile. MO2 and Vortex were outside the installation and validation path.

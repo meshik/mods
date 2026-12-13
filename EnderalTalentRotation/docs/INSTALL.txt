@@ -1,4 +1,4 @@
-Enderal Talent Rotation 0.5.0 preview 2
+Enderal Talent Rotation 0.5.0 preview 4
 
 Target
   Steam Enderal Special Edition 2.1.4.4, Skyrim SE runtime 1.7.104.0.
@@ -8,14 +8,15 @@ Target
   wherever they are missing.
 
 Installation
-  Install this ZIP through MO2 or Vortex and enable Enderal Talent Rotation.esp.
-  Manual installation uses the archive root as Data. Use a disposable save or
-  profile for the preview. The MCM starts with automation off and no selections.
-  The package supplies a version-specific addition to Enderal's native cooldown
-  PEX. Check loose-file conflicts on _00e_game_talentcooldownsc.pex before use.
-  Mods that replace it or change the reviewed shouts or effects need compatibility
-  review. Other Enderal builds and custom cooldown frameworks are outside the
-  preview's scope.
+  Install the downloaded ZIP directly in MO2 or Vortex, enable Enderal
+  Talent Rotation.esp, and launch through SKSE. Manual installs use the
+  archive root as Data. Use a disposable save for this preview.
+
+  The included SKSE DLL adds the bridge in memory when Enderal loads its
+  own cooldown script. The MCM starts with automation off and no selections.
+  Mods that replace the cooldown script or change the reviewed talents need
+  separate compatibility testing. Check the status in the MCM if the DLL
+  or the cooldown script is incompatible.
 
 Smoke test
   1. Use a disposable save with two learned talents such as Focus and Rocksolid.
@@ -32,8 +33,11 @@ Smoke test
      choices and settings. Repeat at a higher memory rank and after respec.
 
 Upgrade and removal
-  Preview 2 fixes talent selection initialization. Replace the preview 1 files
-  while the game is closed and reload your existing save.
+  Replace earlier previews as a complete set while the game is closed.
+  If you installed before Preview 4, remove or disable that old mod package
+  so it stops providing a loose _00e_game_talentcooldownsc.pex. For an older
+  manual install, move that file out of Data only if it came from ETR. Restore
+  any previous winner that ETR replaced. Keep the existing ESP filename.
   There is no upgrade path from the earlier development scaffolds. To remove
   this preview, disable automation and return to a save made before installing
   it. On a mod-managed profile, remove this ZIP as a separate mod. When removing

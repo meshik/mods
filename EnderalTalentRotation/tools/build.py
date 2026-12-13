@@ -1,6 +1,7 @@
-"""Build the runtime archive from a matching Enderal installation and sources."""
+"""Build a mod-manager-ready archive for the audited Enderal installation."""
 
 import argparse
+import base64
 import hashlib
 from pathlib import Path
 import shutil
@@ -8,19 +9,22 @@ import struct
 import subprocess
 import zipfile
 
+from bridge_recipe import make_recipe
 from records import load_plugins
 
 ROOT = Path(__file__).resolve().parents[1]
 PLUGIN = "Enderal Talent Rotation.esp"
 SCRIPT = "ETR_CombatMCM"
 COOLDOWN = "_00e_game_talentcooldownsc"
-VERSION = "0.5.0-preview.2"
+VERSION = "0.5.0-preview.4"
+DLL = "EnderalTalentRotation.dll"
 MASTERS = ("Skyrim.esm", "Update.esm", "Enderal - Forgotten Stories.esm")
 HASHES = {
     "Skyrim.esm": "92f5d5490ef9216b67c6bf5986e52dcba75dab5d0fe892c76a0e535eaa4e76e4",
     MASTERS[-1]: "0dd6d96bf2768315658457839a840829cae77011df8eb9d1846a29355d3bfad2",
     COOLDOWN + ".psc": "f53bf182efd40380ded00624ce7df73473498c951da4b2bc87c246b2a15e35ae",
     COOLDOWN + ".pex": "e0e81beb90e7a17c424f562ef59d106c31c749f512e5dcbae1e91271469885c9",
+    "SkyrimSE.exe": "846efccf0c1374d71f892907f46549560f2fcb0a75cb87a3eed438baa0f1402f",
 }
 
 # Name, shout, original tier-one spell, granting memory, and base effect.
@@ -143,6 +147,59 @@ def compile_all(args, source, output):
             raise ValueError(f"Invalid Skyrim PEX header in {pex.name}")
 
 
+def compile_native(args, recipe, exe, work, output):
+    # PE section mapping for the vtable and routine verified against 1.7.104.
+    # Store a SHA-256 fingerprint instead of any executable bytes in the DLL.
+    pe = struct.unpack_from("<I", exe, 0x3C)[0]
+    section_count, timestamp = struct.unpack_from("<HI", exe, pe + 6)
+    optional_size = struct.unpack_from("<H", exe, pe + 20)[0]
+    image_size = struct.unpack_from("<I", exe, pe + 0x50)[0]
+    image_base = struct.unpack_from("<Q", exe, pe + 0x30)[0]
+
+    def read_rva(rva, size):
+        for index in range(section_count):
+            row = pe + 24 + optional_size + index * 40
+            address, disk_size, offset = struct.unpack_from("<III", exe, row + 12)
+            if address <= rva and rva + size <= address + disk_size:
+                start = offset + rva - address
+                return exe[start:start + size]
+        raise ValueError(f"RVA 0x{rva:x} is not on disk")
+
+    expected_target = 0x14A42C0
+    vtable = 0x1B25D38
+    if struct.unpack("<Q", read_rva(vtable + 3 * 8, 8))[0] != image_base + expected_target:
+        raise ValueError("The compiled-script loader differs from the audited executable")
+    loader_length = 64
+    loader_digest = hashlib.sha256(read_rva(expected_target, loader_length)).digest()
+
+    def c_bytes(name, data):
+        return f"static const uint8_t {name}[] = {{" + ", ".join(f"0x{byte:02x}" for byte in data) + "};"
+
+    header = [
+        f"#define ETR_STOCK_SIZE {recipe['stockSize']}",
+        f"#define ETR_PATCHED_SIZE {recipe['installedSize']}",
+        f"#define ETR_EXE_IMAGE_SIZE 0x{image_size:x}",
+        f"#define ETR_EXE_TIMESTAMP 0x{timestamp:x}",
+        f"#define ETR_LOADER_PREFIX_SIZE {loader_length}",
+        c_bytes("loader_digest", loader_digest),
+        c_bytes("stock_digest", bytes.fromhex(recipe["stockSha256"])),
+        c_bytes("patched_digest", bytes.fromhex(recipe["installedSha256"])),
+        "typedef struct { size_t offset, remove, size; const uint8_t *bytes; } BridgeEdit;",
+    ]
+    for index, edit in enumerate(recipe["edits"]):
+        header.append(c_bytes(f"edit_{index}", base64.b64decode(edit["bytes"])))
+    header.append("static const BridgeEdit bridge_edits[] = {")
+    for index, edit in enumerate(recipe["edits"]):
+        header.append(f"    {{ {edit['offset']}, {edit['remove']}, sizeof(edit_{index}), edit_{index} }},")
+    header.append("};")
+    (work / "bridge_data.h").write_text("\n".join(header) + "\n", encoding="ascii")
+    output.parent.mkdir(parents=True, exist_ok=True)
+    subprocess.run([str(args.cc), "-std=c17", "-O2", "-Wall", "-Wextra", "-Werror",
+                    "-shared", "-static-libgcc", "-I", str(work),
+                    str(ROOT / "tools/native/cooldown_loader.c"), "-lbcrypt", "-o", str(output)],
+                   check=True)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--data", type=Path, required=True)
@@ -150,10 +207,14 @@ def main():
     parser.add_argument("--extender", type=Path, required=True, help="Directory containing the installed PO3_SKSEFunctions.psc")
     parser.add_argument("--original-pex", type=Path, required=True, help="Original installed cooldown PEX extracted from E - Misc.bsa")
     parser.add_argument("--compiler", type=Path, required=True, help="Path to SkQE pex.exe")
+    parser.add_argument("--cc", type=Path, required=True, help="Path to the x64 Windows GCC executable")
     parser.add_argument("--output", type=Path, default=ROOT / "dist" / f"Enderal-Talent-Rotation-{VERSION}.zip")
     args = parser.parse_args()
     args.compiler = args.compiler.resolve()
-    for path in (args.data / MASTERS[0], args.data / MASTERS[-1], args.original_pex, args.source / (COOLDOWN + ".psc")):
+    args.cc = args.cc.resolve()
+    exe = args.data.parent / "SkyrimSE.exe"
+    for path in (args.data / MASTERS[0], args.data / MASTERS[-1], args.original_pex,
+                 args.source / (COOLDOWN + ".psc"), exe):
         verify_hash(path)
     validate_bindings(args.data)
 
@@ -167,6 +228,11 @@ def main():
     addition = (ROOT / "source" / "ETR_CooldownBridge.psc.inc").read_text()
     (source / (COOLDOWN + ".psc")).write_text(upstream.rstrip() + "\n" + addition, encoding="utf-8")
     compile_all(args, source, stage / "Scripts")
+    controller = stage / "Scripts" / (SCRIPT + ".pex")
+    bridge = stage / "Scripts" / (COOLDOWN + ".pex")
+    recipe = make_recipe(args.original_pex.read_bytes(), bridge.read_bytes())
+    dll = stage / "SKSE" / "Plugins" / DLL
+    compile_native(args, recipe, exe.read_bytes(), work, dll)
     esp, seq = plugin_bytes()
     (stage / PLUGIN).write_bytes(esp)
     (stage / "SEQ" / (Path(PLUGIN).stem + ".seq")).write_bytes(seq)
@@ -174,8 +240,7 @@ def main():
     pending = args.output.with_suffix(".tmp")
     try:
         with zipfile.ZipFile(pending, "w", zipfile.ZIP_DEFLATED) as archive:
-            for path in (stage / PLUGIN, stage / "SEQ" / (Path(PLUGIN).stem + ".seq"),
-                         stage / "Scripts" / (SCRIPT + ".pex"), stage / "Scripts" / (COOLDOWN + ".pex")):
+            for path in (stage / PLUGIN, stage / "SEQ" / (Path(PLUGIN).stem + ".seq"), controller, dll):
                 archive.write(path, path.relative_to(stage).as_posix())
             archive.write(ROOT / "docs" / "INSTALL.txt", "Enderal Talent Rotation.txt")
         with zipfile.ZipFile(pending) as archive:
