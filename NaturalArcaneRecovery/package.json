@@ -1,0 +1,10 @@
+{
+  "archive": "Natural-Arcane-Recovery-v0.8-RC1",
+  "files": [
+    "NaturalArcaneRecovery.esp",
+    "SEQ/NaturalArcaneRecovery.seq",
+    "Scripts/NAR_ConfigMenu.pex",
+    "Scripts/NAR_PlayerAlias.pex",
+    "MCM/Config/NaturalArcaneRecovery/config.json"
+  ]
+}

@@ -1,0 +1,7 @@
+PASS: hourly writes, one report per six hourly updates.
+PASS: unreported gains and time survive reload.
+PASS: 24-hour sleep gives one summary, overlapping callbacks do not duplicate.
+PASS: partial recovery reports actual gain, no zero-fever spam.
+PASS: failed writes excluded from report, warnings preserved.
+PASS: scaling and dashboard unchanged.
+PASS: disabled time not credited; pending verified recovery retained.

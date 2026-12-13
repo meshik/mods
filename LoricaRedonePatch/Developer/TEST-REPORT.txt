@@ -1,0 +1,6 @@
+PASS 25 consecutive loads preserve tracked buffs, bound sword, unrelated effect and exact upkeep
+PASS lost ledger reconstructed from live self-cast helpers, missing costs restored, repeat idempotent
+PASS missing-helper active buffs preserved on load; explicit repair still clears and prepares them
+PASS no adoption of ordinary, blacklisted, foreign, unregistered or definition-only effects
+PASS stale records cleared without effect removal; dependency guard intact
+PASS recovered registry and active upkeep together

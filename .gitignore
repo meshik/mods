@@ -1,0 +1,6 @@
+/[Aa][Gg][Ee][Nn][Tt][Ss].[Mm][Dd]
+
+# Game inputs, build products, and release archives.
+/*/local/
+/*/dist/
+__pycache__/

@@ -16,6 +16,8 @@ The ESP is light-flagged and adds a quest and four FormLists. The archive suppli
 
 Disable automation in the MCM before reverting to a pre-install save. Use that save for permanent removal. The v0.3 and v0.4 folders and templates supplied with the handoff are development references.
 
+The Nexus title, archive name, and SkyUI display name can change with the public branding. For existing saves, keep `Enderal Talent Rotation.esp`, its local FormIDs, `Enderal Talent Rotation.seq`, and the attached script name stable.
+
 ## Build
 
 Use Python 3.11 or newer and [SkQE 0.97](https://github.com/cecell/skqe-papyrus-tools/releases/tag/v0.97). Extract `ScriptsEnderal.zip` into a local workspace directory. Extract `scripts/_00e_game_talentcooldownsc.pex` from the installed `E - Misc.bsa`, for example using BSArch. Point `--extender` at the directory containing the installed `PO3_SKSEFunctions.psc`.

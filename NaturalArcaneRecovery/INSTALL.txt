@@ -1,0 +1,18 @@
+Natural Arcane Recovery v0.8 RC1
+Enderal Special Edition 2.1.4.4, Steam runtime 1.7.104
+
+Install the ZIP and enable NaturalArcaneRecovery.esp. Manual installation uses
+the archive root as Data. Close the game before updating an existing install.
+Keep the existing ESP filename and a backup save and matching SKSE co-save.
+
+Requirements
+  Matching SKSE, SkyUI, MCM Helper, and powerofthree's Papyrus Extender.
+
+Smoke test
+  Open the MCM and verify eligibility, configured rates, and temporary bonus
+  settings. Test away from other sources of fever. Wait or sleep for a few
+  shorter intervals and check the combined notice after about six eligible
+  game hours. Save and reload to verify persisted settings and recovery.
+
+This is a release candidate. Existing runtime files were repackaged into a
+complete installer. No game session was launched for this import.

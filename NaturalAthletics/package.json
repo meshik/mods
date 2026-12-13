@@ -1,0 +1,10 @@
+{
+  "archive": "Natural-Athletics-v0.5-RC8.1",
+  "files": [
+    "NaturalAthletics.esp",
+    "SEQ/NaturalAthletics.seq",
+    "Scripts/NA_ConfigMenu.pex",
+    "Scripts/NA_PlayerAlias.pex",
+    "MCM/Config/NaturalAthletics/config.json"
+  ]
+}

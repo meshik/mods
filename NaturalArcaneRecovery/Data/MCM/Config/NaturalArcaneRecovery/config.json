@@ -1,0 +1,301 @@
+{
+  "$schema": "https://raw.githubusercontent.com/Exit-9B/MCM-Helper/main/docs/config.schema.json",
+  "modName": "NaturalArcaneRecovery",
+  "displayName": "Natural Arcane Recovery",
+  "cursorFillMode": "topToBottom",
+  "content": [
+    {
+      "type": "header",
+      "text": "Current statistics"
+    },
+    {
+      "id": "statRecoveryStatus",
+      "type": "text",
+      "text": "Recovery status",
+      "valueOptions": {
+        "sourceForm": "NaturalArcaneRecovery.esp|80c",
+        "scriptName": "NAR_ConfigMenu",
+        "propertyName": "RecoveryStatus"
+      }
+    },
+    {
+      "id": "statFever",
+      "type": "text",
+      "text": "Current Arcane Fever",
+      "valueOptions": {
+        "sourceForm": "NaturalArcaneRecovery.esp|80c",
+        "scriptName": "NAR_ConfigMenu",
+        "propertyName": "Fever"
+      }
+    },
+    {
+      "id": "statMagicka",
+      "type": "text",
+      "text": "Magicka used",
+      "valueOptions": {
+        "sourceForm": "NaturalArcaneRecovery.esp|80c",
+        "scriptName": "NAR_ConfigMenu",
+        "propertyName": "Magicka"
+      }
+    },
+    {
+      "id": "statMentalism",
+      "type": "text",
+      "text": "Mentalism used",
+      "valueOptions": {
+        "sourceForm": "NaturalArcaneRecovery.esp|80c",
+        "scriptName": "NAR_ConfigMenu",
+        "propertyName": "Mentalism"
+      }
+    },
+    {
+      "id": "statLight",
+      "type": "text",
+      "text": "Light Magic used",
+      "valueOptions": {
+        "sourceForm": "NaturalArcaneRecovery.esp|80c",
+        "scriptName": "NAR_ConfigMenu",
+        "propertyName": "Light"
+      }
+    },
+    {
+      "id": "statMagBonus",
+      "type": "text",
+      "text": "Magicka contribution",
+      "valueOptions": {
+        "sourceForm": "NaturalArcaneRecovery.esp|80c",
+        "scriptName": "NAR_ConfigMenu",
+        "propertyName": "MagBonus"
+      }
+    },
+    {
+      "id": "statMentalBonus",
+      "type": "text",
+      "text": "Mentalism contribution",
+      "valueOptions": {
+        "sourceForm": "NaturalArcaneRecovery.esp|80c",
+        "scriptName": "NAR_ConfigMenu",
+        "propertyName": "MentalBonus"
+      }
+    },
+    {
+      "id": "statLightBonus",
+      "type": "text",
+      "text": "Light Magic contribution",
+      "valueOptions": {
+        "sourceForm": "NaturalArcaneRecovery.esp|80c",
+        "scriptName": "NAR_ConfigMenu",
+        "propertyName": "LightBonus"
+      }
+    },
+    {
+      "id": "statBonus",
+      "type": "text",
+      "text": "Recovery speed bonus",
+      "valueOptions": {
+        "sourceForm": "NaturalArcaneRecovery.esp|80c",
+        "scriptName": "NAR_ConfigMenu",
+        "propertyName": "Bonus"
+      }
+    },
+    {
+      "id": "statDaily",
+      "type": "text",
+      "text": "Potential daily recovery",
+      "valueOptions": {
+        "sourceForm": "NaturalArcaneRecovery.esp|80c",
+        "scriptName": "NAR_ConfigMenu",
+        "propertyName": "Daily"
+      },
+      "help": "Potential fever percentage points recovered while active; actual recovery is limited by current fever."
+    },
+    {
+      "id": "statHourly",
+      "type": "text",
+      "text": "Potential hourly recovery",
+      "valueOptions": {
+        "sourceForm": "NaturalArcaneRecovery.esp|80c",
+        "scriptName": "NAR_ConfigMenu",
+        "propertyName": "Hourly"
+      },
+      "help": "Potential fever percentage points recovered while active; actual recovery is limited by current fever."
+    },
+    {
+      "id": "statSleep",
+      "type": "text",
+      "text": "Potential 8h recovery",
+      "valueOptions": {
+        "sourceForm": "NaturalArcaneRecovery.esp|80c",
+        "scriptName": "NAR_ConfigMenu",
+        "propertyName": "Sleep"
+      },
+      "help": "Potential fever percentage points recovered while active; actual recovery is limited by current fever."
+    },
+    {
+      "id": "statEligibility",
+      "type": "text",
+      "text": "Eligibility evidence",
+      "valueOptions": {
+        "sourceForm": "NaturalArcaneRecovery.esp|80c",
+        "scriptName": "NAR_ConfigMenu",
+        "propertyName": "Eligibility"
+      }
+    },
+    {
+      "id": "statLastGain",
+      "type": "text",
+      "text": "Last verified fever reduction",
+      "valueOptions": {
+        "sourceForm": "NaturalArcaneRecovery.esp|80c",
+        "scriptName": "NAR_ConfigMenu",
+        "propertyName": "LastGain"
+      }
+    },
+    {
+      "type": "header",
+      "text": "Recovery"
+    },
+    {
+      "id": "enabled",
+      "text": "Enable passive recovery",
+      "type": "toggle",
+      "help": "Replaces the original daily power if owned. Disabling restores it at the next game-time update.",
+      "valueOptions": {
+        "sourceType": "GlobalValue",
+        "sourceForm": "NaturalArcaneRecovery.esp|801",
+        "defaultValue": 1
+      }
+    },
+    {
+      "id": "require",
+      "text": "Require Arcane Interference",
+      "type": "toggle",
+      "help": "Default: require the original memory. If off, recovery can begin without it, provided the original daily power is absent. Detection must succeed in both cases.",
+      "valueOptions": {
+        "sourceType": "GlobalValue",
+        "sourceForm": "NaturalArcaneRecovery.esp|809",
+        "defaultValue": 1
+      }
+    },
+    {
+      "id": "daily",
+      "text": "Base recovery per day",
+      "type": "slider",
+      "help": "Fever percentage points recovered per 24 in-game hours before scaling.",
+      "valueOptions": {
+        "sourceType": "GlobalValue",
+        "sourceForm": "NaturalArcaneRecovery.esp|803",
+        "defaultValue": 15,
+        "min": 0,
+        "max": 50,
+        "step": 0.5,
+        "formatString": "{1} points"
+      }
+    },
+    {
+      "id": "temp",
+      "text": "Include temporary bonuses",
+      "type": "toggle",
+      "help": "Off: permanent base attributes only. On: maximum Magicka and current magic skills, including bonuses and debuffs.",
+      "valueOptions": {
+        "sourceType": "GlobalValue",
+        "sourceForm": "NaturalArcaneRecovery.esp|808",
+        "defaultValue": 0
+      }
+    },
+    {
+      "type": "header",
+      "text": "Progression"
+    },
+    {
+      "id": "magbase",
+      "text": "Reference Magicka",
+      "type": "slider",
+      "help": "Magicka above this baseline contributes to recovery.",
+      "valueOptions": {
+        "sourceType": "GlobalValue",
+        "sourceForm": "NaturalArcaneRecovery.esp|804",
+        "defaultValue": 100,
+        "min": 0,
+        "max": 1000,
+        "step": 1,
+        "formatString": "{0}"
+      }
+    },
+    {
+      "id": "magrate",
+      "text": "Magicka scaling",
+      "type": "slider",
+      "help": "Relative recovery-speed bonus per point above reference, not direct fever reduction.",
+      "valueOptions": {
+        "sourceType": "GlobalValue",
+        "sourceForm": "NaturalArcaneRecovery.esp|805",
+        "defaultValue": 0.1,
+        "min": 0,
+        "max": 1,
+        "step": 0.01,
+        "formatString": "{2}%"
+      }
+    },
+    {
+      "id": "mentalbase",
+      "text": "Reference Mentalism",
+      "type": "slider",
+      "help": "Mentalism above this baseline contributes to recovery.",
+      "valueOptions": {
+        "sourceType": "GlobalValue",
+        "sourceForm": "NaturalArcaneRecovery.esp|80a",
+        "defaultValue": 15,
+        "min": 0,
+        "max": 100,
+        "step": 1,
+        "formatString": "{0}"
+      }
+    },
+    {
+      "id": "mentalrate",
+      "text": "Mentalism scaling",
+      "type": "slider",
+      "help": "Relative recovery-speed bonus per point above reference.",
+      "valueOptions": {
+        "sourceType": "GlobalValue",
+        "sourceForm": "NaturalArcaneRecovery.esp|806",
+        "defaultValue": 0.2,
+        "min": 0,
+        "max": 1,
+        "step": 0.01,
+        "formatString": "{2}%"
+      }
+    },
+    {
+      "id": "lightbase",
+      "text": "Reference Light Magic",
+      "type": "slider",
+      "help": "Light Magic above this baseline contributes to recovery.",
+      "valueOptions": {
+        "sourceType": "GlobalValue",
+        "sourceForm": "NaturalArcaneRecovery.esp|80b",
+        "defaultValue": 15,
+        "min": 0,
+        "max": 100,
+        "step": 1,
+        "formatString": "{0}"
+      }
+    },
+    {
+      "id": "lightrate",
+      "text": "Light Magic scaling",
+      "type": "slider",
+      "help": "Relative recovery-speed bonus per point above reference.",
+      "valueOptions": {
+        "sourceType": "GlobalValue",
+        "sourceForm": "NaturalArcaneRecovery.esp|807",
+        "defaultValue": 0.2,
+        "min": 0,
+        "max": 1,
+        "step": 0.01,
+        "formatString": "{2}%"
+      }
+    }
+  ]
+}

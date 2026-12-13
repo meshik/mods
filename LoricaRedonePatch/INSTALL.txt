@@ -1,0 +1,24 @@
+Lorica Redone Stability and Persistence v2 RC7
+Enderal Special Edition 2.1.4.4, Steam runtime 1.7.104
+
+Install Lorica Redone 4.0.1 and its dependencies first. Install this ZIP as a
+separate overlay with higher file priority. For a manual install, close
+Enderal, back up the previous matching files and a save plus SKSE co-save,
+then extract the archive root into Data. Keep Lorica Redone.esp enabled.
+
+Requirements
+  Lorica Redone 4.0.1, SKSE, SkyUI, MCM Helper, PapyrusUtil, Papyrus Extender,
+  and SPID. The ZIP does not include user settings or the spell registry.
+
+Smoke test
+  Verify the Lorica MCM opens. Cast a maintained self buff, save separately,
+  reload, and confirm the buff and its Magicka upkeep persist. Try toggling the
+  same buff off, then verify manual Repair and a bound weapon. Duration scaling
+  defaults to off. Keep a pre-install save and matching files for rollback.
+
+Credits
+  Y3sMan created Lorica Redone. Aix created the original Lorica.
+  https://www.nexusmods.com/skyrimspecialedition/mods/51414
+
+This is a consolidated release candidate. No game session was launched for
+this import.

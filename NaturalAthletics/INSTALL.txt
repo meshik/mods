@@ -1,0 +1,20 @@
+Natural Athletics v0.5 RC8.1
+Enderal Special Edition 2.1.4.4, Steam runtime 1.7.104
+
+Install this ZIP through your mod manager and enable NaturalAthletics.esp.
+The archive root is Data-relative for manual installs. For existing installs,
+close Enderal and replace the previous Natural Athletics files in place.
+Keep the existing ESP filename and back up a save and its SKSE co-save.
+
+Requirements
+  Matching SKSE, SkyUI, MCM Helper, Papyrus Extender, PapyrusUtil, and
+  powerofthree's Tweaks with Jumping Bonus available for this runtime.
+
+Smoke test
+  Open the Natural Athletics MCM. Change Movement Speed and Jump Height
+  independently, including zero. Try land movement and jumping, then check
+  endurance, swimming and breath. Save and reload to verify settings and the
+  active-state diagnostic. Keep the pre-upgrade save for rollback.
+
+RC8.1 corrects the actor-value fields for movement speed, jump height, and
+endurance Stamina. This release candidate still needs in-game validation.

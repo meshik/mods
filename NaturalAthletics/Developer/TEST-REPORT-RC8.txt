@@ -1,0 +1,33 @@
+REPRODUCED RC6 bug: owned spell + two inactive retained effects => 100 ticks with no repair.
+PASS delayed native creation: no premature success, no unnecessary removal while effects settle.
+PASS owned inactive effects repaired even when vanilla HasMagicEffect remains true.
+PASS 1000 stable ticks, 400 active checks, zero mutations, <=68 optional audit array reads; 25 healthy reloads preserved.
+PASS load resets definition only: live effects preserved and definition repaired.
+PASS individual loss, external removal, Stamina scaling, swim, zero target.
+PASS definition failure preserves old healthy ability, later recovery.
+PASS AddSpell true but no active effects; bounded retries and automatic recovery.
+PASS failed AddSpell with exponential-like bounded retry, eventual recovery.
+PASS stale positive live magnitude detected on load.
+PASS known stale magnitude after application does not commit success.
+PASS optional magnitude reader unavailable: handles ; healthy effects never churn.
+PASS optional magnitude reader unavailable: zero_reader ; healthy effects never churn.
+PASS optional magnitude reader unavailable: source_valid ; healthy effects never churn.
+PASS genuine orphan: no stacking, verified-source fallback eventually recovers.
+PASS disabled state and explicit missing-native diagnostic.
+PASS incorrect effect mapping fails closed.
+PASS no repair during menus or unloaded player.
+PASS lost timer restored independently by game-time heartbeat or existing menu-close event.
+PASS no unsafe concurrent mutations from stalled-worker wake-up; load recovers lock.
+PASS sparse live audit detects a same-session wrong magnitude.
+PASS runtime definition reset with unreadable magnitudes repairs once, no churn.
+PASS save/reload mid-removal and mid-application; no duplicated effects.
+PASS target change during asynchronous application is reconciled.
+PASS one zero target removes a known stale nonzero effect.
+PASS new default: 20 extra Stamina -> 4% movement, 2% jump; separate dashboard.
+PASS movement and jump sliders independent in both directions.
+PASS swimming stays independent; land return preserves jump.
+PASS zero independently disables movement or jump, both zero removes ability.
+PASS scaled Stamina and master toggle.
+PASS RC7 migration, training fields unchanged, 25 healthy reloads and 1000 stable ticks.
+PASS missing jump record fallback, no failed global read.
+PASS 15 dashboard property/ID bindings, absent-controller branches, all MCM controls and source forms, new jump slider, and plugin record boundaries.
