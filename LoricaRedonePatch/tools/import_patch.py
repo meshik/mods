@@ -8,6 +8,7 @@ from zipfile import ZipFile
 ROOT = Path(__file__).resolve().parents[1]
 CONFIG = "MCM/Config/Lorica Redone/config.json"
 RC7 = {"Scripts/AIX_UpkeepPlayerScript.pex", "Scripts/AIX_UpkeepCompatibilityScript.pex"}
+GENERATED = "Scripts/LR_SpellRegistration.pex"
 
 
 def import_patch(rc3, rc6, rc7):
@@ -16,6 +17,8 @@ def import_patch(rc3, rc6, rc7):
     members = {}
     with ZipFile(rc3) as base, ZipFile(rc6) as settings, ZipFile(rc7) as hotfix:
         for name in manifest["files"]:
+            if name == GENERATED:
+                continue
             if name in RC7:
                 members[name] = hotfix.read("Data/" + name)
             elif name == CONFIG:
@@ -32,6 +35,7 @@ def import_patch(rc3, rc6, rc7):
         path = data / name
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_bytes(contents)
+    (data / GENERATED).unlink(missing_ok=True)
     return len(members)
 
 

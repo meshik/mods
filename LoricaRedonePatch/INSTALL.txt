@@ -1,4 +1,4 @@
-Lorica Redone Stability and Persistence v2 RC8
+Lorica Redone Stability and Persistence v2 RC9
 Enderal Special Edition 2.1.4.4, Steam runtime 1.7.104
 
 Install Lorica Redone 4.0.1 and its dependencies first. Install this ZIP as a
@@ -11,11 +11,14 @@ Requirements
   and SPID. The ZIP does not include user settings or the spell registry.
 
 Smoke test
-  Verify the Lorica MCM opens. Cast a maintained self buff, save separately,
-  quickload twice, and confirm the buff and its Magicka upkeep persist without
-  routine startup messages. Try toggling the
-  same buff off, then verify manual Repair and a bound weapon. Duration scaling
-  defaults to off. Keep a pre-install save and matching files for rollback.
+  Maintain one buff and note its Magicka upkeep. Equip a newly learned spell
+  rank and use Lorica's Add Spell power or its MCM Add Spell button. Check that
+  the old buff and upkeep stay in place. Cast the new rank, toggle it off, then
+  quickload twice to check persistence. Use separate saves for testing.
+
+  If the selected rank is already active or being cast, try after it ends.
+  Lorica's full cost refresh and blacklist edits retain their existing guards.
+  Try an eligible summon or bound spell separately if you use them.
 
 Credits
   Y3sMan created Lorica Redone. Aix created the original Lorica.

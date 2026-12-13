@@ -7,7 +7,7 @@ Each mod has its own project directory, install instructions, and release archiv
 | [Enderal Talent Rotation](EnderalTalentRotation/) | 0.5.0 preview 2 |
 | [Natural Athletics](NaturalAthletics/) | 0.5 RC8.2 |
 | [Passive Fever Recovery](NaturalArcaneRecovery/) | 0.9 RC1 |
-| [Lorica Redone Stability and Persistence patch](LoricaRedonePatch/) | v2 RC8 |
+| [Lorica Redone Stability and Persistence patch](LoricaRedonePatch/) | v2 RC9 |
 
 Build a project into its own `dist/` folder before publication. Installer ZIPs use Data-relative paths and contain the runtime files and installation notes. List dependencies separately. Preserve shipped plugin filenames, local FormIDs, and attached script identities when changing public branding. Treat release-candidate archives as previews until their gameplay checks pass.
 

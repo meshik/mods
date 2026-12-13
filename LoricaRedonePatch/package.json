@@ -1,5 +1,5 @@
 {
-  "archive": "Lorica-Redone-Stability-and-Persistence-v2-RC8",
+  "archive": "Lorica-Redone-Stability-and-Persistence-v2-RC9",
   "runtime": "local/Data",
   "files": [
     "MCM/Config/Lorica Redone/config.json",
@@ -7,6 +7,7 @@
     "Scripts/AIX_UpkeepCompatibilityScript.pex",
     "Scripts/AIX_UpkeepExpScript.pex",
     "Scripts/AIX_UpkeepPlayerScript.pex",
+    "Scripts/LR_SpellRegistration.pex",
     "Scripts/YM_EffectFinish.pex",
     "Scripts/YM_Lorica_AddSpell.pex",
     "Scripts/YM_Lorica_EffectFinish_Conjuration.pex",
