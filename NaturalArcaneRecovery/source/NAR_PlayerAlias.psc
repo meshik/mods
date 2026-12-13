@@ -76,19 +76,13 @@ Function Pulse()
             Status = Game.GetFormFromFile(0x802, "NaturalArcaneRecovery.esp") as GlobalVariable
         EndIf
         If Enabled != None && Status != None
-            If initial
-                Debug.Notification("Natural Arcane Recovery v0.8: controller started.")
-            EndIf
             Refresh()
             ReportBatch()
             If lastDay >= 0.0
                 lastPoll = lastDay
             EndIf
-            If initial
-                Debug.Notification("Natural Arcane Recovery: " + DashboardStat(0))
-            EndIf
         ElseIf initial
-            Debug.Notification("Natural Arcane Recovery: settings globals missing.")
+            Debug.Trace("Passive Fever Recovery: settings globals missing.", 1)
         EndIf
     EndIf
     busy = False
@@ -180,7 +174,6 @@ Function Refresh()
         EndIf
         suppressed = True
         SetStatus(1.0)
-        Debug.Notification("Blessing of the Discipline is now passive.")
         lastDay = now
         Return
     EndIf
@@ -212,7 +205,7 @@ Function Refresh()
         lastGain = 0.0
         SetStatus(-4.0)
         If prior != -4.0
-            Debug.Notification("Natural Arcane Recovery: fever write not confirmed.")
+            Debug.Trace("Passive Fever Recovery: fever write not confirmed.", 1)
         EndIf
     Else
         lastGain = actual
@@ -438,6 +431,6 @@ Function ReportBatch()
     reportDays = 0.0
     reportGain = 0.0
     If value > 0.0
-        Debug.Notification("Natural Arcane Recovery: fever reduced by " + CompactNumber(value) + " points (combined).")
+        Debug.Trace("Passive Fever Recovery: fever reduced by " + CompactNumber(value) + " points (combined).")
     EndIf
 EndFunction

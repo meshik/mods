@@ -1,12 +1,12 @@
-# Natural Arcane Recovery
+# Passive Fever Recovery
 
-Enderal SE Arcane Fever recovery with configurable Magicka, Mentalism, and Light Magic scaling. The imported baseline is **v0.8 RC1**, the installed update that batches recovery notices by six game hours. This complete installer includes the existing plugin, startup SEQ, MCM config, and both scripts.
+Turns Blessing of the Discipline into passive Arcane Fever recovery, with configurable Magicka, Mentalism, and Light Magic scaling. **v0.9 RC1** uses two-column Recovery and Scaling pages and keeps routine startup, eligibility, and recovery messages off the HUD.
 
 - [Install and smoke test](INSTALL.txt)
 - Build the installer from the repository root with `python tools/package_mod.py NaturalArcaneRecovery`. It writes the versioned ZIP to this project's `dist/`.
 - `Data/` holds the canonical runtime. `source/` includes the supplied PSC and editable assembly of the exact shipped PEX. The release script was produced by a bytecode update. Use the compiled artifact and assembly as the authority when a PSC differs.
-- `Developer/` contains the original update generator, inputs, and mock-VM tests. Run `python NaturalArcaneRecovery/Developer/patch.py`, then `python NaturalArcaneRecovery/Developer/test.py`. Output goes to the ignored `Developer/package/` directory.
+- Assemble the current alias with `pex.exe assemble NaturalArcaneRecovery/source/NAR_PlayerAlias.pas --out NaturalArcaneRecovery/Data/Scripts/NAR_PlayerAlias.pex`. Run its mock-VM tests with `python NaturalArcaneRecovery/Developer/test.py`. The historical v0.8 generator in `Developer/patch.py` still writes to the ignored `Developer/package/` directory.
 
-Keep the plugin filename and local FormIDs stable for existing saves. This import makes no gameplay changes.
+Keep `NaturalArcaneRecovery.esp`, the local FormIDs, `NaturalArcaneRecovery.seq`, and the MCM config identifier stable for existing saves. The new name is a display name. Recovery and scaling calculations retain their v0.8 behavior.
 
-The original generator rebuilt the player alias byte-for-byte. The mock-VM tests passed, and xEdit Check for Errors reported zero errors across 14 records.
+Mock-VM tests cover quiet reload, recovery, scaling, and log diagnostics. xEdit Check for Errors reported zero errors across 14 records on the same ESP.

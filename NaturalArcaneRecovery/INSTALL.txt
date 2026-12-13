@@ -1,4 +1,4 @@
-Natural Arcane Recovery v0.8 RC1
+Passive Fever Recovery v0.9 RC1
 Enderal Special Edition 2.1.4.4, Steam runtime 1.7.104
 
 Install the ZIP and enable NaturalArcaneRecovery.esp. Manual installation uses
@@ -9,10 +9,10 @@ Requirements
   Matching SKSE, SkyUI, MCM Helper, and powerofthree's Papyrus Extender.
 
 Smoke test
-  Open the MCM and verify eligibility, configured rates, and temporary bonus
-  settings. Test away from other sources of fever. Wait or sleep for a few
-  shorter intervals and check the combined notice after about six eligible
-  game hours. Save and reload to verify persisted settings and recovery.
+  Open Passive Fever Recovery and verify the Recovery and Scaling pages.
+  Test away from other sources of fever and check the Arcane Fever value
+  after waiting. Save and quickload several times to verify quiet startup,
+  persisted settings, and continued recovery. Summaries and write warnings
+  go to the Papyrus log when logging is enabled.
 
-This is a release candidate. Existing runtime files were repackaged into a
-complete installer. No game session was launched for this import.
+This release candidate was validated offline.

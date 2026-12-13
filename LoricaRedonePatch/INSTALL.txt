@@ -1,4 +1,4 @@
-Lorica Redone Stability and Persistence v2 RC7
+Lorica Redone Stability and Persistence v2 RC8
 Enderal Special Edition 2.1.4.4, Steam runtime 1.7.104
 
 Install Lorica Redone 4.0.1 and its dependencies first. Install this ZIP as a
@@ -12,13 +12,15 @@ Requirements
 
 Smoke test
   Verify the Lorica MCM opens. Cast a maintained self buff, save separately,
-  reload, and confirm the buff and its Magicka upkeep persist. Try toggling the
+  quickload twice, and confirm the buff and its Magicka upkeep persist without
+  routine startup messages. Try toggling the
   same buff off, then verify manual Repair and a bound weapon. Duration scaling
   defaults to off. Keep a pre-install save and matching files for rollback.
 
 Credits
   Y3sMan created Lorica Redone. Aix created the original Lorica.
   https://www.nexusmods.com/skyrimspecialedition/mods/51414
+  https://www.nexusmods.com/skyrimspecialedition/mods/20821
 
 This is a consolidated release candidate. No game session was launched for
 this import.

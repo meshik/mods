@@ -98,7 +98,8 @@
         },
         {
           "type": "header",
-          "text": "Current statistics"
+          "text": "Current statistics",
+          "position": 1
         },
         {
           "type": "text",
@@ -255,8 +256,22 @@
           }
         },
         {
+          "type": "text",
+          "text": "Refresh statistics",
+          "valueOptions": {
+            "value": "click"
+          },
+          "action": {
+            "type": "CallFunction",
+            "function": "ShowTrainingStats",
+            "sourceForm": "NaturalAthletics.esp|809",
+            "scriptName": "NA_ConfigMenu"
+          }
+        },
+        {
           "type": "header",
-          "text": "Training statistics"
+          "text": "Training statistics",
+          "position": 1
         },
         {
           "type": "text",
@@ -342,19 +357,6 @@
           "help": "",
           "valueOptions": {
             "propertyName": "TrainingStatus",
-            "sourceForm": "NaturalAthletics.esp|809",
-            "scriptName": "NA_ConfigMenu"
-          }
-        },
-        {
-          "type": "text",
-          "text": "Refresh statistics",
-          "valueOptions": {
-            "value": "click"
-          },
-          "action": {
-            "type": "CallFunction",
-            "function": "ShowTrainingStats",
             "sourceForm": "NaturalAthletics.esp|809",
             "scriptName": "NA_ConfigMenu"
           }

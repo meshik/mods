@@ -230,7 +230,7 @@
             COMPAREEQ b ::Status_var None
             JUMPT b label5
             JUMPF initial label3
-            CALLSTATIC Debug Notification ::NoneVar "Natural Arcane Recovery v0.8: controller started."
+            NOP
             label3:
             CALLMETHOD Refresh self ::NoneVar
             CALLMETHOD ReportBatch self ::NoneVar
@@ -239,13 +239,13 @@
             ASSIGN lastPoll lastDay
             label4:
             JUMPF initial label6
-            CALLMETHOD DashboardStat self msg 0
-            STRCAT msg "Natural Arcane Recovery: " msg
-            CALLSTATIC Debug Notification ::NoneVar msg
+            NOP
+            NOP
+            NOP
             JUMP label6
             label5:
             JUMPF initial label6
-            CALLSTATIC Debug Notification ::NoneVar "Natural Arcane Recovery: settings globals missing."
+            CALLSTATIC Debug Trace ::NoneVar "Passive Fever Recovery: settings globals missing." 1
             label6:
             ASSIGN busy False
             label7:
@@ -512,7 +512,7 @@
             JUMPT known label14
             ASSIGN suppressed True
             CALLMETHOD SetStatus self ::NoneVar 1.0
-            CALLSTATIC Debug Notification ::NoneVar "Blessing of the Discipline is now passive."
+            NOP
             JUMP label19
             label9:
             CALLMETHOD SetStatus self ::NoneVar 1.0
@@ -557,7 +557,7 @@
             CALLMETHOD SetStatus self ::NoneVar -4.0
             COMPAREEQ b prior -4.0
             JUMPT b label20
-            CALLSTATIC Debug Notification ::NoneVar "Natural Arcane Recovery: fever write not confirmed."
+            CALLSTATIC Debug Trace ::NoneVar "Passive Fever Recovery: fever write not confirmed." 1
             RETURN None
             label13:
             ASSIGN eligibility "Power or memory not identified"
@@ -1086,9 +1086,9 @@
             JUMPT ::fmt87b label4
             STRCAT msg "-" msg
             label4:
-            STRCAT msg "Natural Arcane Recovery: fever reduced by " msg
+            STRCAT msg "Passive Fever Recovery: fever reduced by " msg
             STRCAT msg msg " points (combined)."
-            CALLSTATIC Debug Notification ::NoneVar msg
+            CALLSTATIC Debug Trace ::NoneVar msg 0
             label5:
             RETURN None
           .endCode

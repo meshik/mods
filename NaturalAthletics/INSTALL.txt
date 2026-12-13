@@ -1,4 +1,4 @@
-Natural Athletics v0.5 RC8.1
+Natural Athletics v0.5 RC8.2
 Enderal Special Edition 2.1.4.4, Steam runtime 1.7.104
 
 Install this ZIP through your mod manager and enable NaturalAthletics.esp.
@@ -11,7 +11,8 @@ Requirements
   powerofthree's Tweaks with Jumping Bonus available for this runtime.
 
 Smoke test
-  Open the Natural Athletics MCM. Change Movement Speed and Jump Height
+  Open both MCM pages and check the controls on the left and stats on the
+  right. Change Movement Speed and Jump Height
   independently, including zero. Try land movement and jumping, then check
   endurance, swimming and breath. Save and reload to verify settings and the
   active-state diagnostic. Keep the pre-upgrade save for rollback.
