@@ -197,6 +197,10 @@
         .userFlags 0
         .initialValue None
       .endVariable
+      .variable effectRecordsRefreshed Bool
+        .userFlags 0
+        .initialValue False
+      .endVariable
     .endVariableTable
     .propertyTable
       .property StartingStamina GlobalVariable auto
@@ -343,6 +347,7 @@
             .local key String
             .local val Float
             .local ok Bool
+            .local ::nativeArg Form
           .endLocalTable
           .code
             ASSIGN automaticBaseline -1.0
@@ -351,8 +356,10 @@
             CALLMETHOD GetRace ab race
             COMPAREEQ ok race None
             JUMPT ok label0
-            CALLSTATIC PO3_SKSEFunctions GetFormEditorID editor race
-            CALLSTATIC PO3_SKSEFunctions GetFormModName plugin race False
+            CAST ::nativeArg race
+            CALLSTATIC PO3_SKSEFunctions GetFormEditorID editor ::nativeArg
+            CAST ::nativeArg race
+            CALLSTATIC PO3_SKSEFunctions GetFormModName plugin ::nativeArg False
             STRCAT key plugin "|"
             STRCAT key key editor
             CALLSTATIC JsonUtil GetFloatValue val "NaturalAthletics" key -1.0
@@ -412,6 +419,7 @@
             .local ::watchOK Bool
             .local ::watchInterval Float
             .local ::jumpRate Float
+            .local ::nativeArg Form
           .endLocalTable
           .code
             CALLSTATIC Game GetPlayer p
@@ -525,16 +533,19 @@
             COMPAREEQ b ::watchSpeedEffect None
             JUMPT b label49
             CALLSTATIC Game GetFormFromFile form 2053 "NaturalAthletics.esp"
-            COMPAREEQ b ::watchSpeedEffect form
+            CAST ::verbase form
+            COMPAREEQ b ::watchSpeedEffect ::verbase
             JUMPF b label49
             CALLMETHOD GetNthEffectMagicEffect ::AthleticsAbility_var ::watchJumpEffect 1
             COMPAREEQ b ::watchJumpEffect None
             JUMPT b label49
             CALLSTATIC Game GetFormFromFile form 2054 "NaturalAthletics.esp"
-            COMPAREEQ b ::watchJumpEffect form
+            CAST ::verbase form
+            COMPAREEQ b ::watchJumpEffect ::verbase
             JUMPF b label49
             CALLSTATIC SKSE GetPluginVersion ::verversion "powerofthree's Papyrus Extender"
-            CALLMETHOD HasSpell p has ::AthleticsAbility_var
+            CAST ::nativeArg ::AthleticsAbility_var
+            CALLMETHOD HasSpell p has ::nativeArg
             CALLMETHOD NAEffectActive self ::ver0present p ::watchSpeedEffect ::verversion
             CALLMETHOD NAEffectActive self ::ver1present p ::watchJumpEffect ::verversion
             CALLMETHOD GetValue ::CurrentBonus_var old
@@ -556,6 +567,7 @@
             JUMPF b label16
             JUMPF ::ver1present label28
             label16:
+            JUMPF effectRecordsRefreshed label28
             FSUBTRACT ::retryDelta appliedSpeed speed
             COMPARELT b ::retryDelta -0.001
             JUMPT b label28
@@ -581,7 +593,7 @@
             JUMPT b label22
             JUMPF ::ver0present label19
             CALLMETHOD NAReadMagnitude self ::defmag p ::watchSpeedEffect
-            COMPARELT b ::defmag 0.0
+            COMPARELTE b ::defmag 0.0
             JUMPF b label18
             ASSIGN ::uncertain True
             JUMP label19
@@ -594,7 +606,7 @@
             label19:
             JUMPF ::ver1present label21
             CALLMETHOD NAReadMagnitude self ::defmag p ::watchJumpEffect
-            COMPARELT b ::defmag 0.0
+            COMPARELTE b ::defmag 0.0
             JUMPF b label20
             ASSIGN ::uncertain True
             JUMP label21
@@ -641,7 +653,8 @@
             CALLSTATIC Debug Trace ::NoneVar "Natural Athletics RC7: Replacing" 0
             label29:
             CALLMETHOD RemoveSpell p removed ::AthleticsAbility_var
-            CALLMETHOD HasSpell p has ::AthleticsAbility_var
+            CAST ::nativeArg ::AthleticsAbility_var
+            CALLMETHOD HasSpell p has ::nativeArg
             JUMPT has label53
             JUMP label61
             label30:
@@ -692,7 +705,7 @@
             COMPARELT b ::verversion 0
             JUMPT b label38
             CALLMETHOD NAReadMagnitude self ::defmag p ::watchSpeedEffect
-            COMPARELT b ::defmag 0.0
+            COMPARELTE b ::defmag 0.0
             JUMPT b label38
             FSUBTRACT ::retryDelta ::defmag ::ver0mag
             COMPARELT b ::retryDelta -0.001
@@ -709,7 +722,7 @@
             COMPARELT b ::verversion 0
             JUMPT b label40
             CALLMETHOD NAReadMagnitude self ::defmag p ::watchJumpEffect
-            COMPARELT b ::defmag 0.0
+            COMPARELTE b ::defmag 0.0
             JUMPT b label40
             FSUBTRACT ::retryDelta ::defmag ::ver1mag
             COMPARELT b ::retryDelta -0.001
@@ -718,6 +731,7 @@
             JUMPT b label57
             label40:
             ASSIGN naLastAudit ::retryNow
+            ASSIGN effectRecordsRefreshed True
             ASSIGN appliedSpeed ::ver0mag
             CALLMETHOD SetValue ::CurrentBonus_var ::NoneVar ::ver1mag
             JUMP label41
@@ -747,6 +761,7 @@
             JUMPT ::ver1present label32
             ASSIGN naWatchPhase 0
             ASSIGN naWatchFailures 0
+            ASSIGN effectRecordsRefreshed True
             ASSIGN appliedSpeed 0.0
             COMPAREEQ b old 0.0
             JUMPT b label46
@@ -761,7 +776,8 @@
             label48:
             ASSIGN naWatchPhase 1
             CALLMETHOD RemoveSpell p removed ::AthleticsAbility_var
-            CALLMETHOD HasSpell p has ::AthleticsAbility_var
+            CAST ::nativeArg ::AthleticsAbility_var
+            CALLMETHOD HasSpell p has ::nativeArg
             JUMPT has label53
             JUMP label61
             label49:
@@ -1288,6 +1304,7 @@
             .local ::fmt63whole Int
             .local ::fmt63rem Int
             .local ::fmt63part String
+            .local ::nativeArg Form
           .endLocalTable
           .code
             ASSIGN target 0.0
@@ -1307,11 +1324,13 @@
             CALLMETHOD IsDead p b
             JUMPT b label12
             JUMPT trainingLegacyCleared label3
-            CALLMETHOD HasSpell p has trainAbility
+            CAST ::nativeArg trainAbility
+            CALLMETHOD HasSpell p has ::nativeArg
             JUMPF has label2
             CALLMETHOD RemoveSpell p b trainAbility
             JUMPF b label12
-            CALLMETHOD HasSpell p has trainAbility
+            CAST ::nativeArg trainAbility
+            CALLMETHOD HasSpell p has ::nativeArg
             JUMPT has label12
             label2:
             ASSIGN trainingLegacyCleared True
@@ -1618,38 +1637,14 @@
             .local ::fmt167whole Int
             .local ::fmt167rem Int
             .local ::fmt167part String
-            .local ::displayPart String
-            .local ::displayb Bool
-            .local ::displayversion Int
-            .local ::displaybase MagicEffect
-            .local ::displayarr ActiveMagicEffect[]
-            .local ::displayfx ActiveMagicEffect
-            .local ::displayn Int
-            .local ::display0present Bool
-            .local ::display0known Bool
-            .local ::display0mag Float
-            .local ::display1present Bool
-            .local ::display1known Bool
-            .local ::display1mag Float
-            .local display0fmtv Float
-            .local display0fmtsign Bool
-            .local display0fmtb Bool
-            .local display0fmtn Int
-            .local display0fmtwhole Int
-            .local display0fmtrem Int
-            .local display0fmtpart String
-            .local display1fmtv Float
-            .local display1fmtsign Bool
-            .local display1fmtb Bool
-            .local display1fmtn Int
-            .local display1fmtwhole Int
-            .local display1fmtrem Int
-            .local display1fmtpart String
+            .local effectIndex Int
+            .local effect MagicEffect
+            .local version Int
           .endLocalTable
           .code
             CALLSTATIC Game GetPlayer p
             COMPAREEQ b p None
-            JUMPT b label47
+            JUMPT b label33
             CALLMETHOD GetValue ::StartingStamina_var base
             COMPARELT b base 0.0
             JUMPF b label0
@@ -1665,184 +1660,163 @@
             COMPAREEQ b id 2
             JUMPT b label3
             COMPAREEQ b id 3
-            JUMPT b label7
+            JUMPT b label4
             COMPAREEQ b id 4
-            JUMPT b label8
+            JUMPT b label5
             COMPAREEQ b id 5
-            JUMPT b label10
+            JUMPT b label7
             COMPAREEQ b id 6
-            JUMPT b label13
+            JUMPT b label10
             COMPAREEQ b id 7
-            JUMPT b label11
+            JUMPT b label8
             COMPAREEQ b id 8
-            JUMPT b label14
+            JUMPT b label11
             COMPAREEQ b id 9
-            JUMPT b label15
-            COMPAREEQ b id 10
             JUMPT b label12
+            COMPAREEQ b id 10
+            JUMPT b label9
             COMPAREEQ b id 11
-            JUMPT b label16
+            JUMPT b label13
             COMPAREEQ b id 12
-            JUMPT b label17
+            JUMPT b label14
             COMPAREEQ b id 13
-            JUMPT b label18
+            JUMPT b label15
             COMPAREEQ b id 14
-            JUMPT b label48
-            JUMP label47
+            JUMPT b label34
+            JUMP label33
             label1:
             ASSIGN v base
-            JUMP label41
+            JUMP label27
             label2:
             CALLMETHOD GetActorValueMax p v "Stamina"
-            JUMP label41
+            JUMP label27
             label3:
             CALLMETHOD GetValue ::Enabled_var v
-            COMPARELTE b v 0.0
-            JUMPT b label9
-            CALLMETHOD GetActorValueMax p v "Stamina"
-            FSUBTRACT extra v base
-            COMPARELTE b extra 0.0
-            JUMPT b label9
-            CALLSTATIC Game GetFormFromFile form 2056 "NaturalAthletics.esp"
-            CAST g form
-            ASSIGN rate 0.2
-            COMPAREEQ b g None
-            JUMPT b label4
-            CALLMETHOD GetValue g rate
+            ASSIGN effectIndex 0
+            JUMP label35
             label4:
-            COMPARELT b rate 0.0
-            JUMPF b label5
-            ASSIGN rate 0.0
-            label5:
-            COMPAREGT b rate 1.0
-            JUMPF b label6
-            ASSIGN rate 1.0
-            label6:
-            FMULTIPLY v extra rate
-            JUMP label24
-            label7:
             CALLMETHOD GetValue ::Enabled_var v
             COMPARELTE b v 0.0
-            JUMPT b label9
+            JUMPT b label6
             CALLMETHOD GetActorValueMax p v "Stamina"
             FSUBTRACT extra v base
             COMPARELTE b extra 0.0
-            JUMPT b label9
+            JUMPT b label6
             CALLMETHOD ReadRate self rate 2058
             FMULTIPLY v extra rate
-            JUMP label24
-            label8:
+            JUMP label21
+            label5:
             CALLMETHOD GetValue ::Enabled_var v
             COMPARELTE b v 0.0
-            JUMPT b label9
+            JUMPT b label6
             CALLMETHOD GetActorValueMax p v "Stamina"
             FSUBTRACT extra v base
             COMPARELTE b extra 0.0
-            JUMPT b label9
+            JUMPT b label6
             CALLMETHOD ReadRate self rate 2059
             FMULTIPLY v extra rate
-            JUMP label24
-            label9:
+            JUMP label21
+            label6:
             ASSIGN v 0.0
-            JUMP label24
-            label10:
+            JUMP label21
+            label7:
             ASSIGN v earnedStamina
-            JUMP label41
-            label11:
+            JUMP label27
+            label8:
             ASSIGN v trainingTotal
-            JUMP label23
-            label12:
+            JUMP label20
+            label9:
             FMULTIPLY v trainingCredit 100.0
-            JUMP label24
-            label13:
+            JUMP label21
+            label10:
             CALLSTATIC Game GetFormFromFile form 2062 "NaturalAthletics.esp"
             CAST g form
             COMPAREEQ b g None
-            JUMPT b label47
+            JUMPT b label33
             CALLMETHOD GetValue g rate
             COMPARELTE b rate 0.0
-            JUMPT b label47
+            JUMPT b label33
             CALLMETHOD MilestoneCount self count rate
             CAST s count
             RETURN s
-            label14:
+            label11:
             CALLSTATIC Game GetFormFromFile form 2062 "NaturalAthletics.esp"
             CAST g form
             COMPAREEQ b g None
-            JUMPT b label47
+            JUMPT b label33
             CALLMETHOD GetValue g rate
             COMPARELTE b rate 0.0
-            JUMPT b label47
+            JUMPT b label33
             CALLMETHOD MilestoneCount self count rate
             CALLSTATIC Game GetFormFromFile form 2061 "NaturalAthletics.esp"
             CAST g form
             COMPAREEQ b g None
-            JUMPT b label47
+            JUMPT b label33
             CALLMETHOD GetValue g base
             COMPARELTE b base 0.0
-            JUMPT b label47
+            JUMPT b label33
             CALLMETHOD ReadIncrement self rate
             CAST v count
             FMULTIPLY v v rate
             FADD v v base
-            JUMP label23
-            label15:
+            JUMP label20
+            label12:
             CALLSTATIC Game GetFormFromFile form 2062 "NaturalAthletics.esp"
             CAST g form
             COMPAREEQ b g None
-            JUMPT b label47
+            JUMPT b label33
             CALLMETHOD GetValue g rate
             COMPARELTE b rate 0.0
-            JUMPT b label47
+            JUMPT b label33
             CALLMETHOD MilestoneCount self count rate
             CALLSTATIC Game GetFormFromFile form 2061 "NaturalAthletics.esp"
             CAST g form
             COMPAREEQ b g None
-            JUMPT b label47
+            JUMPT b label33
             CALLMETHOD GetValue g base
             COMPARELTE b base 0.0
-            JUMPT b label47
+            JUMPT b label33
             CALLMETHOD ReadIncrement self rate
             CAST v count
             FMULTIPLY v v rate
             FADD v v base
             FSUBTRACT extra 1.0 trainingCredit
             FMULTIPLY v v extra
-            JUMP label23
-            label16:
+            JUMP label20
+            label13:
             CALLMETHOD GetBaseActorValue p v "Stamina"
-            JUMP label41
-            label17:
+            JUMP label27
+            label14:
             ASSIGN v trainingBaseApplied
-            JUMP label41
-            label18:
-            JUMPF trainingPending label19
+            JUMP label27
+            label15:
+            JUMPF trainingPending label16
             RETURN "Pending verification"
-            label19:
-            JUMPT trainingLegacyCleared label20
+            label16:
+            JUMPT trainingLegacyCleared label17
             RETURN "Awaiting migration"
-            label20:
+            label17:
             CALLMETHOD GetValue ::Enabled_var v
             COMPARELTE b v 0.0
-            JUMPF b label21
+            JUMPF b label18
             RETURN "Master disabled"
-            label21:
+            label18:
             COMPAREEQ b trainingBaseApplied earnedStamina
-            JUMPT b label22
+            JUMPT b label19
             RETURN "Awaiting application"
-            label22:
+            label19:
             RETURN "Applied"
-            label23:
+            label20:
             CAST count v
             CAST s count
             STRCAT s s " m"
             RETURN s
-            label24:
+            label21:
             ASSIGN ::fmt164v v
             COMPARELT ::fmt164sign ::fmt164v 0.0
-            JUMPF ::fmt164sign label25
+            JUMPF ::fmt164sign label22
             FMULTIPLY ::fmt164v ::fmt164v -1.0
-            label25:
+            label22:
             FMULTIPLY ::fmt164v ::fmt164v 100.0
             FADD ::fmt164v ::fmt164v 0.5
             CAST ::fmt164n ::fmt164v
@@ -1850,99 +1824,37 @@
             IMOD ::fmt164rem ::fmt164n 100
             CAST s ::fmt164whole
             COMPAREEQ ::fmt164b ::fmt164rem 0
-            JUMPT ::fmt164b label28
+            JUMPT ::fmt164b label25
             IMOD ::fmt164whole ::fmt164rem 10
             COMPAREEQ ::fmt164b ::fmt164whole 0
-            JUMPF ::fmt164b label26
+            JUMPF ::fmt164b label23
             IDIVIDE ::fmt164rem ::fmt164rem 10
             CAST ::fmt164part ::fmt164rem
             STRCAT s s "."
             STRCAT s s ::fmt164part
-            JUMP label28
-            label26:
+            JUMP label25
+            label23:
             STRCAT s s "."
             COMPARELT ::fmt164b ::fmt164rem 10
-            JUMPF ::fmt164b label27
+            JUMPF ::fmt164b label24
             STRCAT s s "0"
-            label27:
+            label24:
             CAST ::fmt164part ::fmt164rem
             STRCAT s s ::fmt164part
-            label28:
-            JUMPF ::fmt164sign label29
+            label25:
+            JUMPF ::fmt164sign label26
             COMPAREEQ ::fmt164b ::fmt164n 0
-            JUMPT ::fmt164b label29
+            JUMPT ::fmt164b label26
             STRCAT s "-" s
-            label29:
+            label26:
             STRCAT s s "%"
-            COMPAREEQ b id 2
-            JUMPF b label40
-            STRCAT s s " / "
-            COMPAREEQ ::displayb ::AthleticsAbility_var None
-            JUMPT ::displayb label38
-            CALLMETHOD GetNumEffects ::AthleticsAbility_var ::displayn
-            COMPAREEQ ::displayb ::displayn 2
-            JUMPF ::displayb label38
-            CALLSTATIC SKSE GetPluginVersion ::displayversion "powerofthree's Papyrus Extender"
-            CALLMETHOD GetNthEffectMagicEffect ::AthleticsAbility_var ::displaybase 0
-            COMPAREEQ ::displayb ::displaybase None
-            JUMPT ::displayb label38
-            CALLMETHOD NAEffectActive self ::displayb p ::displaybase ::displayversion
-            JUMPF ::displayb label31
-            COMPARELT ::displayb ::displayversion 0
-            JUMPT ::displayb label30
-            ASSIGN ::displayPart "active"
-            JUMP label33
-            label30:
-            ASSIGN ::displayPart "present?"
-            JUMP label33
-            label31:
-            CALLMETHOD HasMagicEffect p ::displayb ::displaybase
-            JUMPF ::displayb label32
-            ASSIGN ::displayPart "inactive"
-            JUMP label33
-            label32:
-            ASSIGN ::displayPart "absent"
-            label33:
-            STRCAT s s ::displayPart
-            STRCAT s s " / "
-            CALLMETHOD GetNthEffectMagicEffect ::AthleticsAbility_var ::displaybase 1
-            COMPAREEQ ::displayb ::displaybase None
-            JUMPT ::displayb label38
-            CALLMETHOD NAEffectActive self ::displayb p ::displaybase ::displayversion
-            JUMPF ::displayb label35
-            COMPARELT ::displayb ::displayversion 0
-            JUMPT ::displayb label34
-            ASSIGN ::displayPart "active"
-            JUMP label37
-            label34:
-            ASSIGN ::displayPart "present?"
-            JUMP label37
-            label35:
-            CALLMETHOD HasMagicEffect p ::displayb ::displaybase
-            JUMPF ::displayb label36
-            ASSIGN ::displayPart "inactive"
-            JUMP label37
-            label36:
-            ASSIGN ::displayPart "absent"
-            label37:
-            STRCAT s s ::displayPart
-            JUMP label39
-            label38:
-            STRCAT s s "? / ?"
-            label39:
-            COMPAREEQ ::displayb naWatchStatus "Active"
-            JUMPT ::displayb label40
-            STRCAT s s " ["
-            STRCAT s s naWatchStatus
-            STRCAT s s "]"
-            label40:
             RETURN s
-            label41:
+            label27:
             ASSIGN ::fmt167v v
             COMPARELT ::fmt167sign ::fmt167v 0.0
-            JUMPF ::fmt167sign label42
+            JUMPF ::fmt167sign label28
             FMULTIPLY ::fmt167v ::fmt167v -1.0
-            label42:
+            label28:
             FMULTIPLY ::fmt167v ::fmt167v 100.0
             FADD ::fmt167v ::fmt167v 0.5
             CAST ::fmt167n ::fmt167v
@@ -1950,43 +1862,49 @@
             IMOD ::fmt167rem ::fmt167n 100
             CAST s ::fmt167whole
             COMPAREEQ ::fmt167b ::fmt167rem 0
-            JUMPT ::fmt167b label45
+            JUMPT ::fmt167b label31
             IMOD ::fmt167whole ::fmt167rem 10
             COMPAREEQ ::fmt167b ::fmt167whole 0
-            JUMPF ::fmt167b label43
+            JUMPF ::fmt167b label29
             IDIVIDE ::fmt167rem ::fmt167rem 10
             CAST ::fmt167part ::fmt167rem
             STRCAT s s "."
             STRCAT s s ::fmt167part
-            JUMP label45
-            label43:
+            JUMP label31
+            label29:
             STRCAT s s "."
             COMPARELT ::fmt167b ::fmt167rem 10
-            JUMPF ::fmt167b label44
+            JUMPF ::fmt167b label30
             STRCAT s s "0"
-            label44:
+            label30:
             CAST ::fmt167part ::fmt167rem
             STRCAT s s ::fmt167part
-            label45:
-            JUMPF ::fmt167sign label46
+            label31:
+            JUMPF ::fmt167sign label32
             COMPAREEQ ::fmt167b ::fmt167n 0
-            JUMPT ::fmt167b label46
+            JUMPT ::fmt167b label32
             STRCAT s "-" s
-            label46:
+            label32:
             RETURN s
-            label47:
+            label33:
             RETURN "Unavailable"
-            label48:
-            CALLMETHOD GetValue ::Enabled_var v
-            COMPARELTE b v 0.0
-            JUMPT b label9
-            CALLMETHOD GetActorValueMax p v "Stamina"
-            FSUBTRACT extra v base
-            COMPARELTE b extra 0.0
-            JUMPT b label9
-            CALLMETHOD NAJumpRate self rate
-            FMULTIPLY v extra rate
-            JUMP label24
+            label34:
+            ASSIGN effectIndex 1
+            label35:
+            COMPAREEQ b ::AthleticsAbility_var None
+            JUMPT b label33
+            CALLMETHOD GetNthEffectMagicEffect ::AthleticsAbility_var effect effectIndex
+            COMPAREEQ b effect None
+            JUMPT b label33
+            CALLSTATIC SKSE GetPluginVersion version "powerofthree's Papyrus Extender"
+            COMPARELT b version 0
+            JUMPT b label33
+            CALLMETHOD NAEffectActive self b p effect version
+            JUMPF b label6
+            CALLMETHOD NAReadMagnitude self v p effect
+            COMPARELT b v 0.0
+            JUMPT b label33
+            JUMP label21
           .endCode
         .endFunction
         .function GetState
@@ -2056,9 +1974,12 @@
             .local fx ActiveMagicEffect
             .local source Form
             .local mag Float
+            .local sourceSpell Spell
+            .local ::nativeArg ObjectReference
           .endLocalTable
           .code
-            CALLSTATIC PO3_SKSEFunctions GetActiveMagicEffects arr actor effect
+            CAST ::nativeArg actor
+            CALLSTATIC PO3_SKSEFunctions GetActiveMagicEffects arr ::nativeArg effect
             COMPAREEQ b arr None
             JUMPT b label0
             ARRAYLENGTH n arr
@@ -2068,10 +1989,11 @@
             COMPAREEQ b fx None
             JUMPT b label0
             CALLSTATIC PO3_SKSEFunctions GetActiveEffectSpell source fx
-            COMPAREEQ b source ::AthleticsAbility_var
+            CAST sourceSpell source
+            COMPAREEQ b sourceSpell ::AthleticsAbility_var
             JUMPF b label0
             CALLMETHOD GetMagnitude fx mag
-            COMPAREGT b mag 0.0
+            COMPAREGTE b mag 0.0
             JUMPF b label0
             RETURN mag
             label0:
@@ -2093,9 +2015,12 @@
             .local n Int
             .local fx ActiveMagicEffect
             .local source Form
+            .local sourceSpell Spell
+            .local ::nativeArg ObjectReference
           .endLocalTable
           .code
-            CALLSTATIC PO3_SKSEFunctions GetActiveMagicEffects arr actor effect
+            CAST ::nativeArg actor
+            CALLSTATIC PO3_SKSEFunctions GetActiveMagicEffects arr ::nativeArg effect
             COMPAREEQ b arr None
             JUMPT b label2
             ARRAYLENGTH n arr
@@ -2107,7 +2032,8 @@
             COMPAREEQ b fx None
             JUMPT b label1
             CALLSTATIC PO3_SKSEFunctions GetActiveEffectSpell source fx
-            COMPAREEQ b source ::AthleticsAbility_var
+            CAST sourceSpell source
+            COMPAREEQ b sourceSpell ::AthleticsAbility_var
             JUMPF b label1
             CALLMETHOD Dispel fx ::NoneVar
             label1:

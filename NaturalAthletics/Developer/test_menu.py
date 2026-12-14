@@ -18,6 +18,12 @@ for i,(op,args) in enumerate(f):
  if op==21:assert f[i+args[-1][1]][0]==26
 # Validate each control against actual plugin record IDs and auto properties.
 c=json.loads((ROOT/'Data/MCM/Config/NaturalAthletics/config.json').read_text());controls=[x for page in c['pages'] for x in page['content']];ids=[x['id'] for x in controls if 'id' in x];assert len(ids)==len(set(ids))
+assert c['content']==c['pages'][0]['content'] and c['pages'][0]['pageDisplayName']=='Athletics'
+for page in c['pages']:
+ slots=[control['position'] for control in page['content']]
+ assert len(slots)==len(set(slots))
+positions={control['id']:control['position'] for control in c['content'] if 'id' in control}
+assert positions['statLand'] % 2==1 and positions['statJump']==positions['statLand']+2
 raw=(ROOT/'Data/NaturalAthletics.esp').read_bytes();records={}
 def read(lo,hi):
  while lo<hi:
@@ -30,7 +36,21 @@ for x in controls:
  v=x.get('valueOptions',{});form=v.get('sourceForm')
  if v.get('sourceType')=='GlobalValue':assert records[int(form.split('|')[1],16)][0]==b'GLOB'
  if 'propertyName' in v:assert v['propertyName'] in props and form=='NaturalAthletics.esp|809'
- if 'action' in x:assert x['action']['function'] in p.functions
+ if 'action' in x:
+  action=x['action']
+  assert set(action)=={'type','form','scriptName','function'} and action['type']=='CallFunction'
+  assert action['function'] in p.functions and action['form']=='NaturalAthletics.esp|809'
 assert {v['valueOptions']['propertyName'] for v in controls if 'propertyName' in v.get('valueOptions',{})}==set(props)
 assert sum(x.get('valueOptions',{}).get('sourceForm')=='NaturalAthletics.esp|813' for x in controls)==1
-print('PASS 15 dashboard property/ID bindings, absent-controller branches, all MCM controls and source forms, new jump slider, and plugin record boundaries.')
+for form_id, actor_value, label in ((0x805,30,b'movement speed'),(0x806,62,b'jump height'),(0x810,26,None)):
+ signature, payload=records[form_id]
+ assert signature==b'MGEF'
+ fields={};pos=0
+ while pos<len(payload):
+  field,length=struct.unpack_from('<4sH',payload,pos)
+  fields[field]=payload[pos+6:pos+6+length];pos+=6+length
+ assert pos==len(payload)
+ assert struct.unpack_from('<II',fields[b'DATA'],68)==(actor_value,0)
+ if label:
+  assert label in fields[b'FULL'].lower() and label in fields[b'DNAM'] and b'<mag>%' in fields[b'DNAM']
+print('PASS initial Athletics layout, distinct speed/jump rows, MCM bindings and action keys, and effect records.')

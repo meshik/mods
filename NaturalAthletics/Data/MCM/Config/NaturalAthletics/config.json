@@ -1,14 +1,197 @@
 {
   "modName": "NaturalAthletics",
   "displayName": "Natural Athletics",
+  "content": [
+    {
+      "type": "header",
+      "text": "Athletics settings",
+      "position": 0
+    },
+    {
+      "type": "toggle",
+      "id": "setting802",
+      "text": "Mod enabled",
+      "help": "Enable or disable Natural Athletics.",
+      "valueOptions": {
+        "sourceType": "GlobalValue",
+        "sourceForm": "NaturalAthletics.esp|802",
+        "defaultValue": 1
+      },
+      "position": 2
+    },
+    {
+      "type": "slider",
+      "id": "setting801",
+      "text": "Starting Stamina",
+      "help": "Baseline maximum Stamina. -1 requests automatic baseline detection.",
+      "valueOptions": {
+        "sourceType": "GlobalValue",
+        "sourceForm": "NaturalAthletics.esp|801",
+        "defaultValue": -1,
+        "min": -1,
+        "max": 500,
+        "step": 1,
+        "formatString": "{0}"
+      },
+      "position": 4
+    },
+    {
+      "type": "slider",
+      "id": "setting808",
+      "text": "Move speed per Stamina",
+      "help": "Percent bonus per point of maximum Stamina above the baseline. Zero disables this bonus independently.",
+      "valueOptions": {
+        "sourceType": "GlobalValue",
+        "sourceForm": "NaturalAthletics.esp|808",
+        "defaultValue": 0.2,
+        "min": 0,
+        "max": 1,
+        "step": 0.01,
+        "formatString": "{2}"
+      },
+      "position": 6
+    },
+    {
+      "type": "slider",
+      "id": "setting813",
+      "text": "Jump height per Stamina",
+      "help": "Percent bonus per point of maximum Stamina above the baseline. Zero disables this bonus independently.",
+      "valueOptions": {
+        "sourceType": "GlobalValue",
+        "sourceForm": "NaturalAthletics.esp|813",
+        "defaultValue": 0.1,
+        "min": 0,
+        "max": 1,
+        "step": 0.01,
+        "formatString": "{2}"
+      },
+      "position": 8
+    },
+    {
+      "type": "slider",
+      "id": "setting80a",
+      "text": "Swim speed per Stamina",
+      "help": "Percent bonus per point of maximum Stamina above the baseline. Zero disables this bonus independently.",
+      "valueOptions": {
+        "sourceType": "GlobalValue",
+        "sourceForm": "NaturalAthletics.esp|80a",
+        "defaultValue": 0.2,
+        "min": 0,
+        "max": 1,
+        "step": 0.01,
+        "formatString": "{2}"
+      },
+      "position": 10
+    },
+    {
+      "type": "slider",
+      "id": "setting80b",
+      "text": "Breath time per Stamina",
+      "help": "Percent bonus per point of maximum Stamina above the baseline. Zero disables this bonus independently.",
+      "valueOptions": {
+        "sourceType": "GlobalValue",
+        "sourceForm": "NaturalAthletics.esp|80b",
+        "defaultValue": 0.2,
+        "min": 0,
+        "max": 1,
+        "step": 0.01,
+        "formatString": "{2}"
+      },
+      "position": 12
+    },
+    {
+      "type": "header",
+      "text": "Current statistics",
+      "position": 1
+    },
+    {
+      "type": "text",
+      "id": "statBaseline",
+      "text": "Starting Stamina",
+      "valueOptions": {
+        "propertyName": "Baseline",
+        "sourceForm": "NaturalAthletics.esp|809",
+        "scriptName": "NA_ConfigMenu"
+      },
+      "position": 3
+    },
+    {
+      "type": "text",
+      "id": "statMaximum",
+      "text": "Maximum Stamina",
+      "valueOptions": {
+        "propertyName": "Maximum",
+        "sourceForm": "NaturalAthletics.esp|809",
+        "scriptName": "NA_ConfigMenu"
+      },
+      "position": 5
+    },
+    {
+      "type": "text",
+      "id": "statBaseStamina",
+      "text": "Base Stamina",
+      "valueOptions": {
+        "propertyName": "BaseStamina",
+        "sourceForm": "NaturalAthletics.esp|809",
+        "scriptName": "NA_ConfigMenu"
+      },
+      "position": 7
+    },
+    {
+      "type": "text",
+      "id": "statLand",
+      "text": "Movement speed",
+      "valueOptions": {
+        "propertyName": "Land",
+        "sourceForm": "NaturalAthletics.esp|809",
+        "scriptName": "NA_ConfigMenu"
+      },
+      "help": "Applied Natural Athletics movement bonus, using the swimming rate while swimming.",
+      "position": 9
+    },
+    {
+      "type": "text",
+      "id": "statJump",
+      "text": "Jump height",
+      "valueOptions": {
+        "propertyName": "Jump",
+        "sourceForm": "NaturalAthletics.esp|809",
+        "scriptName": "NA_ConfigMenu"
+      },
+      "help": "Applied Natural Athletics jump bonus. The game needs Jumping Bonus support to change jump height.",
+      "position": 11
+    },
+    {
+      "type": "text",
+      "id": "statSwim",
+      "text": "Swim speed target",
+      "valueOptions": {
+        "propertyName": "Swim",
+        "sourceForm": "NaturalAthletics.esp|809",
+        "scriptName": "NA_ConfigMenu"
+      },
+      "position": 13
+    },
+    {
+      "type": "text",
+      "id": "statBreath",
+      "text": "Breath time target",
+      "valueOptions": {
+        "propertyName": "Breath",
+        "sourceForm": "NaturalAthletics.esp|809",
+        "scriptName": "NA_ConfigMenu"
+      },
+      "position": 15
+    }
+  ],
   "pages": [
     {
       "pageDisplayName": "Athletics",
-      "cursorFillMode": "topToBottom",
       "content": [
         {
           "type": "header",
-          "text": "Athletics settings"
+          "text": "Athletics settings",
+          "position": 0
         },
         {
           "type": "toggle",
@@ -19,7 +202,8 @@
             "sourceType": "GlobalValue",
             "sourceForm": "NaturalAthletics.esp|802",
             "defaultValue": 1
-          }
+          },
+          "position": 2
         },
         {
           "type": "slider",
@@ -34,12 +218,13 @@
             "max": 500,
             "step": 1,
             "formatString": "{0}"
-          }
+          },
+          "position": 4
         },
         {
           "type": "slider",
           "id": "setting808",
-          "text": "Movement speed per Stamina",
+          "text": "Move speed per Stamina",
           "help": "Percent bonus per point of maximum Stamina above the baseline. Zero disables this bonus independently.",
           "valueOptions": {
             "sourceType": "GlobalValue",
@@ -49,7 +234,8 @@
             "max": 1,
             "step": 0.01,
             "formatString": "{2}"
-          }
+          },
+          "position": 6
         },
         {
           "type": "slider",
@@ -64,12 +250,13 @@
             "max": 1,
             "step": 0.01,
             "formatString": "{2}"
-          }
+          },
+          "position": 8
         },
         {
           "type": "slider",
           "id": "setting80a",
-          "text": "Swimming speed per Stamina",
+          "text": "Swim speed per Stamina",
           "help": "Percent bonus per point of maximum Stamina above the baseline. Zero disables this bonus independently.",
           "valueOptions": {
             "sourceType": "GlobalValue",
@@ -79,12 +266,13 @@
             "max": 1,
             "step": 0.01,
             "formatString": "{2}"
-          }
+          },
+          "position": 10
         },
         {
           "type": "slider",
           "id": "setting80b",
-          "text": "Breath duration per Stamina",
+          "text": "Breath time per Stamina",
           "help": "Percent bonus per point of maximum Stamina above the baseline. Zero disables this bonus independently.",
           "valueOptions": {
             "sourceType": "GlobalValue",
@@ -94,7 +282,8 @@
             "max": 1,
             "step": 0.01,
             "formatString": "{2}"
-          }
+          },
+          "position": 12
         },
         {
           "type": "header",
@@ -105,88 +294,90 @@
           "type": "text",
           "id": "statBaseline",
           "text": "Starting Stamina",
-          "help": "",
           "valueOptions": {
             "propertyName": "Baseline",
             "sourceForm": "NaturalAthletics.esp|809",
             "scriptName": "NA_ConfigMenu"
-          }
+          },
+          "position": 3
         },
         {
           "type": "text",
           "id": "statMaximum",
           "text": "Maximum Stamina",
-          "help": "",
           "valueOptions": {
             "propertyName": "Maximum",
             "sourceForm": "NaturalAthletics.esp|809",
             "scriptName": "NA_ConfigMenu"
-          }
+          },
+          "position": 5
         },
         {
           "type": "text",
           "id": "statBaseStamina",
           "text": "Base Stamina",
-          "help": "",
           "valueOptions": {
             "propertyName": "BaseStamina",
             "sourceForm": "NaturalAthletics.esp|809",
             "scriptName": "NA_ConfigMenu"
-          }
+          },
+          "position": 7
         },
         {
           "type": "text",
           "id": "statLand",
-          "text": "Land target / speed / jump state",
-          "help": "Land movement target and actual effect presence. Bracketed text indicates the last repair state.",
+          "text": "Movement speed",
           "valueOptions": {
             "propertyName": "Land",
             "sourceForm": "NaturalAthletics.esp|809",
             "scriptName": "NA_ConfigMenu"
-          }
+          },
+          "help": "Applied Natural Athletics movement bonus, using the swimming rate while swimming.",
+          "position": 9
         },
         {
           "type": "text",
           "id": "statJump",
-          "text": "Jump height target",
-          "help": "",
+          "text": "Jump height",
           "valueOptions": {
             "propertyName": "Jump",
             "sourceForm": "NaturalAthletics.esp|809",
             "scriptName": "NA_ConfigMenu"
-          }
+          },
+          "help": "Applied Natural Athletics jump bonus. The game needs Jumping Bonus support to change jump height.",
+          "position": 11
         },
         {
           "type": "text",
           "id": "statSwim",
-          "text": "Swimming speed target",
-          "help": "",
+          "text": "Swim speed target",
           "valueOptions": {
             "propertyName": "Swim",
             "sourceForm": "NaturalAthletics.esp|809",
             "scriptName": "NA_ConfigMenu"
-          }
+          },
+          "position": 13
         },
         {
           "type": "text",
           "id": "statBreath",
-          "text": "Breath duration target",
-          "help": "",
+          "text": "Breath time target",
           "valueOptions": {
             "propertyName": "Breath",
             "sourceForm": "NaturalAthletics.esp|809",
             "scriptName": "NA_ConfigMenu"
-          }
+          },
+          "position": 15
         }
       ]
     },
     {
       "pageDisplayName": "Endurance Training",
-      "cursorFillMode": "topToBottom",
       "content": [
         {
           "type": "header",
-          "text": "Endurance training"
+          "text": "Endurance training",
+          "position": 0
         },
         {
           "type": "toggle",
@@ -197,7 +388,8 @@
             "sourceType": "GlobalValue",
             "sourceForm": "NaturalAthletics.esp|80c",
             "defaultValue": 1
-          }
+          },
+          "position": 2
         },
         {
           "type": "slider",
@@ -212,7 +404,8 @@
             "max": 10000,
             "step": 50,
             "formatString": "{0}"
-          }
+          },
+          "position": 4
         },
         {
           "type": "slider",
@@ -227,7 +420,8 @@
             "max": 1000,
             "step": 10,
             "formatString": "{0}"
-          }
+          },
+          "position": 6
         },
         {
           "type": "slider",
@@ -242,7 +436,8 @@
             "max": 10,
             "step": 1,
             "formatString": "{0}"
-          }
+          },
+          "position": 8
         },
         {
           "type": "toggle",
@@ -253,20 +448,22 @@
             "sourceType": "GlobalValue",
             "sourceForm": "NaturalAthletics.esp|80f",
             "defaultValue": 1
-          }
+          },
+          "position": 10
         },
         {
           "type": "text",
           "text": "Refresh statistics",
           "valueOptions": {
-            "value": "click"
+            "value": "Refresh"
           },
           "action": {
             "type": "CallFunction",
             "function": "ShowTrainingStats",
-            "sourceForm": "NaturalAthletics.esp|809",
+            "form": "NaturalAthletics.esp|809",
             "scriptName": "NA_ConfigMenu"
-          }
+          },
+          "position": 12
         },
         {
           "type": "header",
@@ -277,89 +474,89 @@
           "type": "text",
           "id": "statEarned",
           "text": "Stamina earned",
-          "help": "",
           "valueOptions": {
             "propertyName": "Earned",
             "sourceForm": "NaturalAthletics.esp|809",
             "scriptName": "NA_ConfigMenu"
-          }
+          },
+          "position": 3
         },
         {
           "type": "text",
           "id": "statAppliedTraining",
           "text": "Stamina applied",
-          "help": "",
           "valueOptions": {
             "propertyName": "AppliedTraining",
             "sourceForm": "NaturalAthletics.esp|809",
             "scriptName": "NA_ConfigMenu"
-          }
+          },
+          "position": 5
         },
         {
           "type": "text",
           "id": "statMilestones",
           "text": "Milestones",
-          "help": "",
           "valueOptions": {
             "propertyName": "Milestones",
             "sourceForm": "NaturalAthletics.esp|809",
             "scriptName": "NA_ConfigMenu"
-          }
+          },
+          "position": 7
         },
         {
           "type": "text",
           "id": "statDistance",
           "text": "Total distance",
-          "help": "",
           "valueOptions": {
             "propertyName": "Distance",
             "sourceForm": "NaturalAthletics.esp|809",
             "scriptName": "NA_ConfigMenu"
-          }
+          },
+          "position": 9
         },
         {
           "type": "text",
           "id": "statNext",
           "text": "Next milestone distance",
-          "help": "",
           "valueOptions": {
             "propertyName": "Next",
             "sourceForm": "NaturalAthletics.esp|809",
             "scriptName": "NA_ConfigMenu"
-          }
+          },
+          "position": 11
         },
         {
           "type": "text",
           "id": "statRemaining",
           "text": "Distance remaining",
-          "help": "",
           "valueOptions": {
             "propertyName": "Remaining",
             "sourceForm": "NaturalAthletics.esp|809",
             "scriptName": "NA_ConfigMenu"
-          }
+          },
+          "position": 13
         },
         {
           "type": "text",
           "id": "statProgress",
           "text": "Milestone progress",
-          "help": "",
           "valueOptions": {
             "propertyName": "Progress",
             "sourceForm": "NaturalAthletics.esp|809",
             "scriptName": "NA_ConfigMenu"
-          }
+          },
+          "position": 15
         },
         {
           "type": "text",
           "id": "statTrainingStatus",
           "text": "Training status",
-          "help": "",
           "valueOptions": {
             "propertyName": "TrainingStatus",
             "sourceForm": "NaturalAthletics.esp|809",
             "scriptName": "NA_ConfigMenu"
-          }
+          },
+          "position": 17
         }
       ]
     }

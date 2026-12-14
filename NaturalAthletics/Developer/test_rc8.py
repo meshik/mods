@@ -72,12 +72,12 @@ rc6=Pex((ROOT/'Input/NA_PlayerAlias_RC6.pex').read_bytes());ns['p']=rc6
 v=VM0();v.has=True;v.live=[None,None];v.stale=[True,True];v.gl['bonus']=4;v.f['appliedSpeed']=4;v.f['forceRefresh']=False;v.tick(100);assert v.live==[None,None] and v.writes()==0
 print('REPRODUCED RC6 bug: owned spell + two inactive retained effects => 100 ticks with no repair.')
 ns['p']=p
-v=VM();v.start();v.tick(6);v.health();assert v.run('DashboardStat',[2])=='4% / active / active'
+v=VM();v.start();v.tick(6);v.health();assert v.run('DashboardStat',[2])=='4%'
 # Native AddSpell returns ownership immediately, effects are produced asynchronously.
 v=VM();v.delay=3;v.start();v.tick(1);assert v.has and v.live==[None,None] and v.gl['bonus']==0 and v.f['naWatchPhase']==2;v.tick(1);assert v.gl['bonus']==0;v.tick(1);v.health();assert v.calls[('player','RemoveSpell')]==0
 print('PASS delayed native creation: no premature success, no unnecessary removal while effects settle.')
 # Exact RC6 failure state, including stale records after removal.
-v=VM();v.start();v.tick(10);v.live=[None,None];v.stale=[True,True];assert 'inactive / inactive' in v.run('DashboardStat',[2]);v.tick(12);v.health();print('PASS owned inactive effects repaired even when vanilla HasMagicEffect remains true.')
+v=VM();v.start();v.tick(10);v.live=[None,None];v.stale=[True,True];assert v.run('DashboardStat',[2])=='0%' and v.run('DashboardStat',[14])=='0%';v.tick(12);v.health();print('PASS owned inactive effects repaired even when vanilla HasMagicEffect remains true.')
 # Stable gameplay and load. Positive exact source live magnitudes permit no churn.
 w=v.writes();arrays=v.calls[('PO3_SKSEFunctions','GetActiveMagicEffects')];checks=v.calls[('PO3_SKSEFunctions','HasActiveMagicEffect')];v.tick(1000);assert v.writes()==w and v.calls[('PO3_SKSEFunctions','GetActiveMagicEffects')]-arrays<=68;assert v.calls[('PO3_SKSEFunctions','HasActiveMagicEffect')]-checks==400
 for _ in range(25):v.start();v.tick(1);v.health()
@@ -100,7 +100,7 @@ for mode in ('handles','zero_reader','source_valid'):
 # Lingering orphan fallback targets only the exact source. No broad dispel.
 v=VM();v.has=False;v.live=[2,2];v.engine_allow_clear=False;v.source_valid=False;v.start();v.tick(100);assert not v.has and v.live==[2,2] and v.calls[('effect','Dispel')]==0;v.source_valid=True;v.tick(65);v.health();assert v.calls[('effect','Dispel')]==2 and v.unrelated=={'armor':25};print('PASS genuine orphan: no stacking, verified-source fallback eventually recovers.')
 # Master disable, invalid binding, menu/3D deferral, dependency absent.
-v=VM();v.start();v.tick(12);v.gl['enabled']=0;v.tick(12);assert not v.has and v.live==[None,None] and v.gl['bonus']==0;w=v.writes();v.tick(100);assert v.writes()==w;v.gl['enabled']=1;v.tick(12);v.health();v.extender=False;v.tick(10);assert v.status()=='Extender unavailable' and 'present?' in v.run('DashboardStat',[2]);v.extender=True;v.tick(10);v.health();print('PASS disabled state and explicit missing-native diagnostic.')
+v=VM();v.start();v.tick(12);v.gl['enabled']=0;v.tick(12);assert not v.has and v.live==[None,None] and v.gl['bonus']==0;w=v.writes();v.tick(100);assert v.writes()==w;v.gl['enabled']=1;v.tick(12);v.health();v.extender=False;v.tick(10);assert v.status()=='Extender unavailable' and v.run('DashboardStat',[2])=='Unavailable';v.extender=True;v.tick(10);v.health();print('PASS disabled state and explicit missing-native diagnostic.')
 v=VM();v.form_valid=False;v.start();v.tick(60);assert not v.has and v.writes()==0 and v.status()=='Binding invalid';v.form_valid=True;v.tick(65);v.health();print('PASS incorrect effect mapping fails closed.')
 v=VM();v.loaded=False;v.start();v.tick(100);assert v.writes()==0;v.loaded=True;v.menu=True;v.tick(50);assert v.writes()==0;v.menu=False;v.tick(12);v.health();print('PASS no repair during menus or unloaded player.')
 # One-shot chains: simulate real timer lost entirely, no direct Refresh from wake-up.
@@ -124,7 +124,7 @@ v=VM();v.delay=3;v.start();v.tick(1);v.maxsta=120;v.tick(30);v.health(6,6);print
 # Zero target on one effect must not keep a readable old nonzero magnitude.
 v=VM();v.gl['swim']=0.;v.swimming=True;v.start();v.tick(12);v.health(0,4);v.live[0]=2;v.tick(45);v.health(0,4);print('PASS one zero target removes a known stale nonzero effect.')
 # New default and independent scaling. Use actual new PEX, not a mocked jump getter.
-v=VM();v.gl['jump']=.1;v.start();v.tick(12);v.health(4,2);assert v.run('DashboardStat',[2])=='4% / active / active';assert v.run('DashboardStat',[14])=='2%';print('PASS new default: 20 extra Stamina -> 4% movement, 2% jump; separate dashboard.')
+v=VM();v.gl['jump']=.1;v.start();v.tick(12);v.health(4,2);assert v.run('DashboardStat',[2])=='4%';assert v.run('DashboardStat',[14])=='2%';print('PASS new default: 20 extra Stamina -> 4% movement, 2% jump; separate dashboard.')
 v.gl['rate']=.3;v.tick(12);v.health(6,2);v.gl['jump']=.05;v.tick(12);v.health(6,1);assert v.run('DashboardStat',[14])=='1%';print('PASS movement and jump sliders independent in both directions.')
 v.gl['swim']=.15;v.swimming=True;v.tick(12);v.health(3,1);assert v.run('DashboardStat',[3])=='3%';v.swimming=False;v.tick(12);v.health(6,1);print('PASS swimming stays independent; land return preserves jump.')
 v.gl['rate']=0;v.tick(12);v.health(0,1);v.gl['rate']=.3;v.gl['jump']=0;v.tick(12);v.health(6,0);assert v.run('DashboardStat',[14])=='0%';v.gl['rate']=0;v.tick(12);assert not v.has and v.live==[None,None];print('PASS zero independently disables movement or jump, both zero removes ability.')
@@ -139,3 +139,57 @@ class MissingJump(VM):
   if o=='Game' and n=='GetFormFromFile' and args[0]==0x813:return None
   return super().call(o,n,args)
 v=MissingJump();v.start();v.tick(12);v.health(4,2);assert v.run('DashboardStat',[14])=='2%';print('PASS missing jump record fallback, no failed global read.')
+
+# Older saves can have matching magnitudes on effects created with the old actor-value fields.
+v=VM();v.has=True;v.live=[4,2];v.defs=[4,2];v.gl.update(jump=.1,bonus=2);v.f['appliedSpeed']=4
+v.start();v.tick(12);v.health(4,2)
+assert v.calls[('player','RemoveSpell')]==1 and v.f['effectRecordsRefreshed']
+v.start();v.tick(12);v.health(4,2);assert v.calls[('player','RemoveSpell')]==1
+print('PASS existing effects with matching magnitudes are reapplied once for the corrected records.')
+
+# While MCM is open, gameplay waits to apply new targets. The dashboard reads live effects.
+v=VM();v.has=True;v.live=[7,3.5];v.defs=[7,3.5];v.maxsta=131;v.gl['jump']=.1
+v.menu=True;v.start();v.tick(12)
+assert [v.run('DashboardStat',[i]) for i in (2,14)]==['7%','3.5%']
+v.menu=False;v.tick(12);v.health(8.2,4.1)
+assert [v.run('DashboardStat',[i]) for i in (2,14)]==['8.2%','4.1%']
+v.handles=False;assert v.run('DashboardStat',[2])=='Unavailable'
+v.handles=True;v.live[1]=0;assert v.run('DashboardStat',[14])=='0%'
+print('PASS dashboard reads each applied magnitude, including stale, unavailable, zero, and fractional values.')
+
+for name, function in p.functions.items():
+ types={field:info[0] for field,info in p.fields.items()}
+ types.update(function['args']+function['locals'])
+ for opcode, operands in function['ins']:
+  if opcode in range(15,20) and all(operand[0]==1 for operand in operands[1:]):
+   left,right=(types[operand[1]] for operand in operands[1:])
+   assert left==right,(name,operands,left,right)
+print('PASS every variable-to-variable comparison uses matching Papyrus types.')
+
+# The mock represents forms as values and will accept subclass arguments that
+# the actual native Papyrus dispatcher rejects. Check the bytecode types here.
+from patch import R
+native_signatures={
+ (23,'HasSpell'):'Form',
+ (25,'GetActiveMagicEffects'):'ObjectReference',
+ (25,'GetFormEditorID'):'Form',
+ (25,'GetFormModName'):'Form',
+}
+checked=0
+for name, function in p.functions.items():
+ types={field:info[0] for field,info in p.fields.items()}
+ types.update(function['args']+function['locals'])
+ for index, (opcode, operands) in enumerate(function['ins']):
+  if opcode not in (23,25):
+   continue
+  method=operands[0 if opcode==23 else 1][1]
+  expected=native_signatures.get((opcode,method))
+  if expected is None:
+   continue
+  argument=operands[4]
+  assert argument[0]==1 and types[argument[1]]==expected,(name,method,operands)
+  cast, cast_operands=function['ins'][index-1]
+  assert cast==14 and cast_operands[0]==R(argument[1]),(name,method)
+  checked+=1
+assert checked==9
+print('PASS all nine affected native calls receive the exact declared Papyrus argument types.')
