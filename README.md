@@ -1,16 +1,12 @@
-# Game mods
+# Enderal Special Edition mods
 
-Each mod has its own project directory, install instructions, and release archive.
+Each project has its own installation guide, compatibility notes, and build instructions.
 
-| Project | Imported version |
+| Project | What it does |
 | --- | --- |
-| [Enderal Talent Rotation](EnderalTalentRotation/) | 0.5.0 preview 2 |
-| [Natural Athletics](NaturalAthletics/) | 0.5 RC8.2 |
-| [Passive Fever Recovery](NaturalArcaneRecovery/) | 0.9 RC1 |
-| [Lorica Redone Stability and Persistence patch](LoricaRedonePatch/) | v2 RC9 |
+| [Enderal Talent Rotation](EnderalTalentRotation/) | Activates selected combat talents automatically using Enderal’s native cooldowns. |
+| [Natural Athletics](NaturalAthletics/) | Adds stamina-based movement, jump, swimming, and breath bonuses. |
+| [Passive Fever Recovery](NaturalArcaneRecovery/) | Adds configurable passive Arcane Fever recovery to Blessing of the Discipline. |
+| [Lorica Redone Stability and Persistence](LoricaRedonePatch/) | Lets players register a new spell rank while maintaining other Lorica buffs. |
 
-Build a project into its own `dist/` folder before publication. Installer ZIPs use Data-relative paths and contain the runtime files and installation notes. List dependencies separately. Preserve shipped plugin filenames, local FormIDs, and attached script identities when changing public branding. Treat release-candidate archives as previews until their gameplay checks pass.
-
-For Nexus publication, verify the credits, asset permissions, dependency versions, and the AI disclosure rules in effect on the upload date. Keep proprietary game inputs, third-party packages, and personal settings outside version control. [Nexus file submission guidelines](https://help.nexusmods.com/article/28-file-submission-guidelines)
-
-Open the [Nexus publishing kit](docs/nexus/START-HERE.md) for the upload steps, page copy, covers, and release checks for all four projects.
+Follow the relevant project’s README to build its Data-relative installer ZIP in `dist/`. Keep proprietary game inputs and third-party packages in the ignored `local/` directory. Preserve plugin filenames, record IDs, and attached script names when upgrading existing saves.
