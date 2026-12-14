@@ -1,0 +1,58 @@
+Enderal Enemy Respawn 0.2.0 Preview
+
+Requirements
+------------
+Steam Enderal Special Edition 2.1.4.4 (game runtime 1.7.104), the bundled
+SKSE 2.3.1, and a compatible Address Library and powerofthree's Papyrus
+Extender. The preview was built against the installed Papyrus Extender
+6.5.2.1. https://www.nexusmods.com/skyrimspecialedition/mods/22854
+
+Installation
+------------
+Install the ZIP with a mod manager or extract it into Enderal's Data
+directory. Enable Enderal Enemy Respawn.esp and launch through SKSE.
+Keep a pre-install save for removal or testing. Existing saves can
+start the new controller through the packaged SEQ.
+To upgrade from an earlier preview, replace the files using the new archive. Keep
+the plugin enabled under its existing name.
+
+Behavior
+--------
+An eligible enemy can return after 124 game hours from death. The mod
+checks about once per in-game hour, on cell arrival, and after loading
+a save. After waiting or sleeping, unpause and allow several seconds
+for the check. Resetting an enemy restores its inventory.
+
+In-cell respawns cover 2,295 ordinary Enderal enemy placements,
+including enemies without the vanilla Respawn flag. A valid engine
+death timer is required. Named enemies, quest actors, unique set-item
+carriers, special scripted encounters, and actors whose bodies are removed,
+disabled, or converted to ash are excluded. Third-party placements use
+their usual behavior.
+
+The 124-hour enemy timer also applies in cleared cells. Chests, loose
+items, plants, and other environmental resources follow the game's
+normal reset rules. An enemy revisited after time away can return via
+the mod when the game still exposes its death timer.
+
+Preview smoke test
+------------------
+1. On a separate save, kill an ordinary bandit in the cave with editor
+   cell ID GrotteWegeskreuz. Loot it and stay inside. Take a nearby
+   loose item that normally respawns so you can check its spot for a
+   whole-cell reset.
+2. Advance a little less than 124 game hours. Check that the bandit is
+   still dead. Advance beyond 125 game hours and allow several seconds
+   in unpaused play. Check that the bandit returns to its placed
+   position with normal equipment and behavior. Confirm the cell itself
+   did not reset.
+3. Repeat with a save and reload partway through the timer. Verify an
+   ordinary outdoor Wolf or Coastal Deerstalker the same way. These
+   families include enemies without the vanilla Respawn flag. Check
+   that a named enemy stays dead after the same wait.
+
+Credits
+-------
+SureAI for Enderal. The Enderal SE team for the Special Edition port.
+The SKSE team and powerofthree for the runtime APIs. cecell for SkQE
+and the xEdit team for the plugin validation tools.

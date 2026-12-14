@@ -1,0 +1,63 @@
+Enderal Uncapped 0.2.0
+
+Requires Steam Enderal Special Edition 2.1.4.4 on runtime 1.7.104.0
+and the bundled SKSE. Install the ZIP through a mod manager or extract
+its runtime files directly into Enderal Special Edition's Data folder.
+
+Upgrade from Enderal Baka Skill Mastery 0.1.0 by removing its old
+SKSE\Plugins\EnderalBakaSkillMastery.dll when installing this version.
+Enderal Uncapped reads the same base skill ranks from the current save.
+
+Training options
+
+* Core works with Baka Hero Menu 1.1.0, September 30, 2026 build. Keep Baka
+  and its requirements active. Baka's existing confirmation, optional
+  cost settings, barter modifiers, and point rules still apply.
+* With Manuals contains the core DLL plus the light Masterwork Manuals
+  plugin. Enable Enderal Uncapped - Masterwork Manuals.esp. Baka is
+  optional and can be used alongside it.
+
+Masterwork Manuals
+
+The 33 confirmed merchant stock containers that sell Master books also
+stock one corresponding Masterwork Manual per matching skill. Existing
+merchants may need their normal restock. Manuals have a nominal item price.
+Use a manual in your inventory to see the exact study fee for your next
+rank. Confirming spends the fee, one Learning or Crafting Point, and the
+manual. A cancellation, missing points or gold, or an ineligible skill
+returns the manual. Buying a stack in advance does not lock in study fees.
+
+Gold curve
+
+Ranks 101 through 200 cost 5% more per rank before rounding. The Baka
+route compounds its current Master-tier quote. The manual route compounds
+the Master book's value at the standard 100-Rhetoric buy multiplier
+(1.75), with no merchant discounts on the study fee. The small purchase
+price of the item is separate. With the stock 910/350 penny starting
+prices, rank 101 costs 956/368, rank 125 costs 3,082/1,185, and rank 200
+costs 119,666/46,025 for Learning/Crafting respectively.
+
+Skill effects
+
+The engine formulas that normally clamp skill inputs at 100 use diminishing
+returns above 100. Rank 200 counts as 150 in those formulas. Weapon enchantment
+charge costs continue to fall after rank 100. Normal outcome limits, such as
+maximum pickpocket chance and minimum barter prices, still apply. Ordinary
+books retain their original tiers.
+
+The formula patches defer to Skyrim Skill Uncapper, Beyond Mastery,
+Character Progression Control, or Skill Caps and Presets when present.
+Check %LOCALAPPDATA%\Enderal Special Edition\EnderalUncapped.log for the
+active runtime integrations.
+
+Removal
+
+Remove SKSE\Plugins\EnderalUncapped.dll to remove the native changes. To
+remove the optional manuals plugin and its items, use a save predating the
+book plugin. Purchased ranks are normal base skill values.
+
+Credits
+
+SureAI and the Enderal SE team for Enderal. shad0wshayd3 for Baka Hero Menu.
+Beyond Mastery's published hook documentation helped identify the native
+skill-clamp and enchantment charge sites.
