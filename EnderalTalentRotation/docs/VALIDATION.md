@@ -1,4 +1,10 @@
-# Validation
+﻿# Validation
+
+## Preview 5 expanded rotation
+
+The builder checks 23 shout bindings against the installed masters, including all three spell links, recovery class, first effect, grant type and self delivery. Only Shock Nova, Archaic Might and Call of the Hunt can bypass the hostile spell filter. The original cooldown bridge is unchanged. Call Apparition has no native recovery and uses one controller request per observed combat, with a saved boolean reset out of combat. The selection array grows once from 16 to 32 entries. The controller adds no polling registrations or placed references. Native talents may create their own effects and objects.
+
+The native adapter test produced a runtime overlay for an isolated dependency check. All 89 compiled dependency scripts resolved with that overlay. Isolated xEdit validation reported six records, zero errors and SEQ ID 03000800 for Preview 5. Confirm the expanded menu, migration, native effect cleanup and form transitions in game.
 
 ## Preview 4 standard installation
 
@@ -21,7 +27,7 @@
 
 The controller polls `IsInCombat` every 0.25 seconds out of combat while enabled with a selection. It uses one update registration and one cast request per update. In combat it checks readiness in rotation order, with 0.20 seconds between successful requests and an adaptive interval of 0.15–0.65 seconds for cooldowns. The entry delay uses a real-time clock. Menus can advance the delay while deferring casts. Posture changes do not reset the delay. Encounters shorter than the observation interval can be missed. After a reload the detector starts a fresh entry delay. Saved selections are references to the original shout forms.
 
-All recovery is stored in the stock active magic effect’s timer and arrays. For the equipped owner the bridge uses that owner’s voice recovery time. For other shouts it reads and writes the original timestamp arrays using the effect’s elapsed clock. Invalid recovery values and an unavailable native state defer automation. A zero recovery modifier also defers automation to avoid repeated cast requests with no recovery interval. A profile with a different cooldown system needs a compatibility audit.
+All positive recovery is stored in the stock active magic effect’s timer and arrays. For the equipped owner the bridge uses that owner’s voice recovery time. For other shouts it reads and writes the original timestamp arrays using the effect’s elapsed clock. Invalid recovery values and an unavailable native state defer automation. A zero recovery modifier also defers automation to avoid repeated cast requests with no recovery interval. A profile with a different cooldown system needs a compatibility audit.
 
 Manual activation remains with the engine. The controller observes real shout input and SKSE voice actions and defers the same equipped talent during manual activation. It also checks the equipped state and native timer again before committing. The equip lock coordinates the Papyrus bookkeeping. Engine input and Papyrus still run independently, leaving a small timing window when manual and automatic activation coincide. `Spell.Cast` has a void return, so an engine rejection after reservation can consume recovery without applying the effect. The controller leaves that recovery in place. [Papyrus Spell.Cast](https://papyrus.bellcube.dev/skyrimse/script/spell/function/cast/)
 

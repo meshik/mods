@@ -1,4 +1,4 @@
-Enderal Talent Rotation 0.5.0 preview 4
+Enderal Talent Rotation 0.5.0 preview 6
 
 Target
   Steam Enderal Special Edition 2.1.4.4, Skyrim SE runtime 1.7.104.0.
@@ -18,6 +18,20 @@ Installation
   separate compatibility testing. Check the status in the MCM if the DLL
   or the cooldown script is incompatible.
 
+Selecting talents
+  Open the MCM after learning a talent and select it to join the rotation.
+  Dangerous - Area Effects groups Shock Nova, Archaic Might, Flash Powder,
+  Fire Arrow, Call of the Hunt and Detoxification below other learned talents.
+  Highlight a talent to read its warning. There is no bystander check.
+  Previous choices are retained. New choices start off. Well of Life fires
+  when ready in combat and can force third person on bleedout. Shock Nova
+  and Archaic Might can hit bystanders. Eye of the Storm slows time.
+  Fire Arrow requires a bow and ammo. Select one stance. An existing stance
+  stays active until manually cancelled. Call Apparition recalls once per
+  combat. United Souls requires a summoned apparition. Wolf talents run
+  only as a lycanthrope. Detoxification can consume chymica. Switch Instinct
+  only enables detection. Transformation and aimed abilities stay manual.
+
 Smoke test
   1. Use a disposable save with two learned talents such as Focus and Rocksolid.
      Open the MCM, verify the starting settings, and select both talents.
@@ -32,6 +46,14 @@ Smoke test
   5. Save and reload on the disposable character. Reopen the MCM and check
      choices and settings. Repeat at a higher memory rank and after respec.
 
+  6. Learn Well of Life and Shock Nova. Check both appear unselected, then
+     select them. Away from bystanders, check the protective effect and
+     radial blast, their separate recoveries, and expiry of protection.
+  7. Verify the Dangerous heading appears only with learned area talents.
+     Toggle one from each group and confirm selection survives reopening.
+  8. Check stance persistence, Fire Arrow ammo restoration, one recall per
+     fight and form-specific selections across a manual transformation.
+
 Upgrade and removal
   Replace earlier previews as a complete set while the game is closed.
   If you installed before Preview 4, remove or disable that old mod package
@@ -42,6 +64,11 @@ Upgrade and removal
   this preview, disable automation and return to a save made before installing
   it. On a mod-managed profile, remove this ZIP as a separate mod. When removing
   manually, restore any previous winner for the cooldown PEX.
+
+Credits
+  SureAI and the Enderal SE maintainers for Enderal and its talent system.
+  SKSE and SkyUI teams, meh321 for Address Library, powerofthree for
+  Papyrus Extender and Dual Casting Fix, and cecell for SkQE.
 
 Validation status
   Offline preview. Runtime behavior, initialization on saves, timing, and

@@ -1,6 +1,8 @@
 """Verify release bindings and ESP/SEQ data without starting the game."""
 
 from pathlib import Path
+import csv
+import re
 import struct
 import sys
 import unittest
@@ -76,10 +78,49 @@ class PapyrusContractTests(unittest.TestCase):
 
     def test_first_load_allocates_selection_without_casting_none_to_array(self):
         ensure = self.script.split("Function EnsureChoices()", 1)[1].split("EndFunction", 1)[0]
-        self.assertIn("If choices.Length == 0", ensure)
-        self.assertIn("choices = New Shout[16]", ensure)
+        self.assertIn("If choices.Length < 32", ensure)
+        self.assertIn("expanded = New Shout[32]", ensure)
+        self.assertIn("expanded[i] = choices[i]", ensure)
+        self.assertIn("choices = expanded", ensure)
+        self.assertLessEqual(len(build.TALENTS), 32)
+        self.assertIn("talentOptions = New Int[32]", self.script)
         self.assertNotIn("choices == None", ensure)
         self.assertIn("EnsureChoices()", self.script.split("Event OnGameReload()", 1)[1].split("EndEvent", 1)[0])
+
+    def test_slot_policies_and_record_audit(self):
+        names = [row[0] for row in build.TALENTS]
+        self.assertEqual(names[5:8], ["Well of Life", "Shock Nova", "Archaic Might"])
+        self.assertEqual(names[12:15], ["Fire Arrow", "Skaraggian Stance", "Qyranian Stance"])
+        self.assertEqual(names[16:], ["United Souls", "Call Apparition", "Call of the Hunt",
+                                      "Detoxification", "Switch Instinct", "Colossus", "Massacre"])
+        with (build.ROOT / "docs/talent_policy.csv").open() as audit:
+            expected = {r["Talent"]: (r["Origin"], int(r["Local FormID"], 16))
+                        for r in csv.DictReader(audit) if r["Decision"] == "Included"}
+        self.assertEqual(expected, {name: (build.MASTERS[shout >> 24], shout & 0xFFFFFF)
+                                    for name, shout, *_ in build.TALENTS})
+
+    def test_dangerous_group_preserves_catalog_indices(self):
+        warnings = self.script.split("String Function AreaWarning", 1)[1].split("EndFunction", 1)[0]
+        slots = [int(i) for i in re.findall(r"slot == (\d+)", warnings)]
+        self.assertEqual([build.TALENTS[i][0] for i in slots], [
+            "Shock Nova", "Archaic Might", "Flash Powder", "Fire Arrow",
+            "Call of the Hunt", "Detoxification"])
+        self.assertLess(self.script.index('ShowTalentGroup(False, "Learned combat talents")'),
+                        self.script.index('ShowTalentGroup(True, "Dangerous - Area Effects")'))
+        group = self.script.split("Int Function ShowTalentGroup", 1)[1].split("EndFunction", 1)[0]
+        self.assertLess(group.index("If IsLearned(i, talent)"), group.index("AddHeaderOption(heading)"))
+        self.assertIn("talentOptions[i] = AddToggleOption", group)
+        self.assertIn("If regular + dangerous == 0", self.script)
+
+    def test_guarded_self_casts(self):
+        self.assertIn("!originalSpell.IsHostile() || slot == 6 || slot == 7 || slot == 18", self.script)
+        self.assertIn("!base.IsEssential() && !base.IsProtected()", self.script)
+        self.assertIn("Player.HasMagicEffect(originalSpell.GetNthEffectMagicEffect(0))", self.script)
+        self.assertIn("If (slot >= 18) != InWolfForm()", self.script)
+        self.assertIn("talent == ForgottenStories(0x01EC77) && talent.GetNthRecoveryTime(0) == 0.0", self.script)
+        self.assertIn("Return apparition && !recalled", self.script)
+        self.assertEqual(self.script.count("originalSpell.Cast("), 1)
+        self.assertLess(self.script.index("recalled = True"), self.script.index("originalSpell.Cast("))
 
     def test_one_request_in_a_tick_and_stopped_scheduler(self):
         self.assertEqual(self.script.count("bridge.ETR_TryActivate("), 1)

@@ -1,6 +1,6 @@
 # Enderal Talent Rotation
 
-Enderal Talent Rotation activates selected learned combat talents automatically. The 0.5.0 Preview 4 installer targets Steam Enderal SE 2.1.4.4 on runtime 1.7.104.0.
+Enderal Talent Rotation activates selected learned combat talents automatically. The 0.5.0 Preview 6 installer targets Steam Enderal SE 2.1.4.4 on runtime 1.7.104.0.
 
 ## Install
 
@@ -8,7 +8,7 @@ Install the ZIP directly through MO2 or Vortex, enable `Enderal Talent Rotation.
 
 This mod requires Enderal’s bundled SkyUI and SKSE 2.3.1, Address Library for runtime 1.7.104, a compatible build of Papyrus Extender, and [Dual Casting Fix 1.0.1](https://github.com/powerof3/DualCastingFix/releases/tag/v1.0.1) with the 1.7.99+ installer option.
 
-Choose learned talents in the MCM, then enable automation. Sneaking and sheathed weapons pause it by default. The combat entry delay defaults to two seconds, and F10 disables automation. The current selection includes Focus, Rocksolid, Iron Maiden, Assassination and Tempest. See the [talent audit](docs/talent_policy.csv) for exclusions.
+Choose learned talents in the MCM, then enable automation. Sneaking and sheathed weapons pause it by default. The combat entry delay defaults to two seconds, and F10 disables automation. The MCM supports 23 talents, including Well of Life and Shock Nova. Reopen it after learning a talent to opt in. Existing selections carry over. The **Dangerous - Area Effects** section appears below other learned talents. Highlight an entry to see its risks. Automation does not check for bystanders. See the [talent audit](docs/talent_policy.csv) for the full list and [installation notes](docs/INSTALL.txt) for stance, apparition and wolf-form rules.
 
 ## Compatibility
 

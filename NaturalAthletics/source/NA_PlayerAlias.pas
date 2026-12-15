@@ -397,7 +397,6 @@
             .local ::retryNow Float
             .local ::retryDelta Float
             .local ::wanted Bool
-            .local ::uncertain Bool
             .local ::defmag Float
             .local ::hasAfter Bool
             .local ::dispelled Bool
@@ -424,7 +423,7 @@
           .code
             CALLSTATIC Game GetPlayer p
             COMPAREEQ b p None
-            JUMPT b label62
+            JUMPT b label51
             CALLMETHOD GetValue ::Enabled_var v
             CALLMETHOD RefreshTraining self ::NoneVar p v
             COMPAREGT b v 0.0
@@ -488,11 +487,11 @@
             FMULTIPLY breathTarget extra breathRate
             label9:
             CALLSTATIC Utility IsInMenuMode b
-            JUMPT b label62
+            JUMPT b label51
             CALLMETHOD IsDead p b
-            JUMPT b label62
+            JUMPT b label51
             CALLMETHOD Is3DLoaded p b
-            JUMPF b label62
+            JUMPF b label51
             CALLSTATIC Utility GetCurrentRealTime ::retryNow
             FSUBTRACT ::retryDelta ::retryNow trainingApplied
             JUMPT forceRefresh label12
@@ -505,7 +504,7 @@
             COMPAREEQ b naWatchPhase 2
             JUMPF b label10
             COMPARELT b ::retryDelta 4.0
-            JUMPT b label61
+            JUMPT b label50
             JUMP label12
             label10:
             CAST ::watchInterval naWatchFailures
@@ -516,7 +515,7 @@
             ASSIGN ::watchInterval 60.0
             label11:
             COMPARELT b ::retryDelta ::watchInterval
-            JUMPT b label61
+            JUMPT b label50
             label12:
             ASSIGN trainingApplied ::retryNow
             COMPAREEQ b ::AthleticsAbility_var None
@@ -525,24 +524,24 @@
             CAST ::AthleticsAbility_var form
             label13:
             COMPAREEQ b ::AthleticsAbility_var None
-            JUMPT b label49
+            JUMPT b label37
             CALLMETHOD GetNumEffects ::AthleticsAbility_var ::vern
             COMPAREEQ b ::vern 2
-            JUMPF b label49
+            JUMPF b label37
             CALLMETHOD GetNthEffectMagicEffect ::AthleticsAbility_var ::watchSpeedEffect 0
             COMPAREEQ b ::watchSpeedEffect None
-            JUMPT b label49
+            JUMPT b label37
             CALLSTATIC Game GetFormFromFile form 2053 "NaturalAthletics.esp"
             CAST ::verbase form
             COMPAREEQ b ::watchSpeedEffect ::verbase
-            JUMPF b label49
+            JUMPF b label37
             CALLMETHOD GetNthEffectMagicEffect ::AthleticsAbility_var ::watchJumpEffect 1
             COMPAREEQ b ::watchJumpEffect None
-            JUMPT b label49
+            JUMPT b label37
             CALLSTATIC Game GetFormFromFile form 2054 "NaturalAthletics.esp"
             CAST ::verbase form
             COMPAREEQ b ::watchJumpEffect ::verbase
-            JUMPF b label49
+            JUMPF b label37
             CALLSTATIC SKSE GetPluginVersion ::verversion "powerofthree's Papyrus Extender"
             CAST ::nativeArg ::AthleticsAbility_var
             CALLMETHOD HasSpell p has ::nativeArg
@@ -553,31 +552,31 @@
             JUMPT ::wanted label14
             COMPAREGT ::wanted target 0.0
             label14:
-            JUMPF ::wanted label45
+            JUMPF ::wanted label33
             COMPAREEQ b naWatchPhase 2
-            JUMPT b label36
+            JUMPT b label26
             COMPAREEQ b naWatchPhase 1
-            JUMPT b label30
-            JUMPF has label31
+            JUMPT b label20
+            JUMPF has label21
             COMPAREGT b speed 0.0
             JUMPF b label15
-            JUMPF ::ver0present label28
+            JUMPF ::ver0present label18
             label15:
             COMPAREGT b target 0.0
             JUMPF b label16
-            JUMPF ::ver1present label28
+            JUMPF ::ver1present label18
             label16:
-            JUMPF effectRecordsRefreshed label28
+            JUMPF effectRecordsRefreshed label18
             FSUBTRACT ::retryDelta appliedSpeed speed
             COMPARELT b ::retryDelta -0.001
-            JUMPT b label28
+            JUMPT b label18
             COMPAREGT b ::retryDelta 0.001
-            JUMPT b label28
+            JUMPT b label18
             FSUBTRACT ::retryDelta old target
             COMPARELT b ::retryDelta -0.001
-            JUMPT b label28
+            JUMPT b label18
             COMPAREGT b ::retryDelta 0.001
-            JUMPT b label28
+            JUMPT b label18
             JUMPT forceRefresh label17
             FSUBTRACT ::retryDelta ::retryNow naLastAudit
             COMPARELT b ::retryDelta 0.0
@@ -585,248 +584,192 @@
             COMPARELT b naLastAudit 0.0
             JUMPT b label17
             COMPARELT b ::retryDelta 60.0
-            JUMPT b label41
+            JUMPT b label29
             label17:
             ASSIGN naLastAudit ::retryNow
-            ASSIGN ::uncertain False
-            COMPARELT b ::verversion 0
-            JUMPT b label22
-            JUMPF ::ver0present label19
-            CALLMETHOD NAReadMagnitude self ::defmag p ::watchSpeedEffect
-            COMPARELTE b ::defmag 0.0
-            JUMPF b label18
-            ASSIGN ::uncertain True
-            JUMP label19
-            label18:
-            FSUBTRACT ::retryDelta ::defmag speed
-            COMPARELT b ::retryDelta -0.001
-            JUMPT b label28
-            COMPAREGT b ::retryDelta 0.001
-            JUMPT b label28
-            label19:
-            JUMPF ::ver1present label21
-            CALLMETHOD NAReadMagnitude self ::defmag p ::watchJumpEffect
-            COMPARELTE b ::defmag 0.0
-            JUMPF b label20
-            ASSIGN ::uncertain True
-            JUMP label21
-            label20:
-            FSUBTRACT ::retryDelta ::defmag target
-            COMPARELT b ::retryDelta -0.001
-            JUMPT b label28
-            COMPAREGT b ::retryDelta 0.001
-            JUMPT b label28
-            label21:
-            JUMP label23
-            label22:
-            ASSIGN ::uncertain True
-            label23:
             CALLMETHOD GetNthEffectMagnitude ::AthleticsAbility_var ::defmag 0
             FSUBTRACT ::retryDelta ::defmag speed
             COMPARELT b ::retryDelta -0.001
-            JUMPT b label24
+            JUMPT b label18
             COMPAREGT b ::retryDelta 0.001
-            JUMPF b label25
-            label24:
-            JUMPT ::uncertain label28
-            label25:
+            JUMPT b label18
             CALLMETHOD GetNthEffectMagnitude ::AthleticsAbility_var ::defmag 1
             FSUBTRACT ::retryDelta ::defmag target
             COMPARELT b ::retryDelta -0.001
-            JUMPT b label26
+            JUMPT b label18
             COMPAREGT b ::retryDelta 0.001
-            JUMPF b label27
-            label26:
-            JUMPT ::uncertain label28
-            label27:
+            JUMPT b label18
+            JUMP label29
+            label18:
             CALLMETHOD NASetDefinition self ::watchOK speed target
-            JUMPF ::watchOK label51
-            JUMP label41
-            label28:
-            CALLMETHOD NASetDefinition self ::watchOK speed target
-            JUMPF ::watchOK label51
+            JUMPF ::watchOK label39
             ASSIGN forceRefresh False
             ASSIGN naWatchPhase 1
             COMPAREEQ b naWatchStatus "Replacing"
-            JUMPT b label29
+            JUMPT b label19
             ASSIGN naWatchStatus "Replacing"
             CALLSTATIC Debug Trace ::NoneVar "Natural Athletics RC7: Replacing" 0
-            label29:
+            label19:
             CALLMETHOD RemoveSpell p removed ::AthleticsAbility_var
             CAST ::nativeArg ::AthleticsAbility_var
             CALLMETHOD HasSpell p has ::nativeArg
-            JUMPT has label53
-            JUMP label61
-            label30:
-            JUMPT has label53
-            JUMPT ::ver0present label32
-            JUMPT ::ver1present label32
-            JUMP label34
-            label31:
-            JUMPT ::ver0present label32
-            JUMPT ::ver1present label32
-            JUMP label34
-            label32:
+            JUMPT has label41
+            JUMP label50
+            label20:
+            JUMPT has label41
+            JUMPT ::ver0present label22
+            JUMPT ::ver1present label22
+            JUMP label24
+            label21:
+            JUMPT ::ver0present label22
+            JUMPT ::ver1present label22
+            JUMP label24
+            label22:
             ASSIGN forceRefresh False
             COMPAREEQ b naWatchStatus "Clearing old effect"
-            JUMPT b label33
+            JUMPT b label23
             ASSIGN naWatchStatus "Clearing old effect"
             CALLSTATIC Debug Trace ::NoneVar "Natural Athletics RC7: Clearing old effect" 0
-            label33:
+            label23:
             CALLMETHOD DispelSpell p removed ::AthleticsAbility_var
-            COMPARELT b ::verversion 0
-            JUMPT b label59
-            COMPARELT b naWatchFailures 2
-            JUMPT b label59
-            CALLMETHOD NAClearOwnOrphans self ::NoneVar p ::watchSpeedEffect
-            CALLMETHOD NAClearOwnOrphans self ::NoneVar p ::watchJumpEffect
-            JUMP label59
-            label34:
+            JUMP label48
+            label24:
             ASSIGN forceRefresh False
             CALLMETHOD NASetDefinition self ::watchOK speed target
-            JUMPF ::watchOK label51
+            JUMPF ::watchOK label39
+            ASSIGN effectRecordsRefreshed False
             ASSIGN naWatchPhase 2
             COMPAREEQ b naWatchStatus "Applying"
-            JUMPT b label35
+            JUMPT b label25
             ASSIGN naWatchStatus "Applying"
             CALLSTATIC Debug Trace ::NoneVar "Natural Athletics RC7: Applying" 0
-            label35:
+            label25:
             CALLMETHOD AddSpell p added ::AthleticsAbility_var False
-            JUMP label61
-            label36:
-            JUMPF has label55
-            ASSIGN ::uncertain False
+            JUMP label50
+            label26:
+            JUMPF has label43
             CALLMETHOD GetNthEffectMagnitude ::AthleticsAbility_var ::ver0mag 0
             COMPAREGT b ::ver0mag 0.0
-            JUMPF b label37
-            JUMPF ::ver0present label55
-            label37:
-            JUMPF ::ver0present label38
-            COMPARELT b ::verversion 0
-            JUMPT b label38
-            CALLMETHOD NAReadMagnitude self ::defmag p ::watchSpeedEffect
-            COMPARELTE b ::defmag 0.0
-            JUMPT b label38
-            FSUBTRACT ::retryDelta ::defmag ::ver0mag
+            JUMPF b label27
+            JUMPF ::ver0present label43
+            label27:
+            FSUBTRACT ::retryDelta ::ver0mag speed
             COMPARELT b ::retryDelta -0.001
-            JUMPT b label57
+            JUMPT b label45
             COMPAREGT b ::retryDelta 0.001
-            JUMPT b label57
-            label38:
+            JUMPT b label45
             CALLMETHOD GetNthEffectMagnitude ::AthleticsAbility_var ::ver1mag 1
             COMPAREGT b ::ver1mag 0.0
-            JUMPF b label39
-            JUMPF ::ver1present label55
-            label39:
-            JUMPF ::ver1present label40
-            COMPARELT b ::verversion 0
-            JUMPT b label40
-            CALLMETHOD NAReadMagnitude self ::defmag p ::watchJumpEffect
-            COMPARELTE b ::defmag 0.0
-            JUMPT b label40
-            FSUBTRACT ::retryDelta ::defmag ::ver1mag
+            JUMPF b label28
+            JUMPF ::ver1present label43
+            label28:
+            FSUBTRACT ::retryDelta ::ver1mag target
             COMPARELT b ::retryDelta -0.001
-            JUMPT b label57
+            JUMPT b label45
             COMPAREGT b ::retryDelta 0.001
-            JUMPT b label57
-            label40:
+            JUMPT b label45
             ASSIGN naLastAudit ::retryNow
             ASSIGN effectRecordsRefreshed True
             ASSIGN appliedSpeed ::ver0mag
             CALLMETHOD SetValue ::CurrentBonus_var ::NoneVar ::ver1mag
-            JUMP label41
-            label41:
+            JUMP label29
+            label29:
             ASSIGN naWatchPhase 0
             ASSIGN naWatchFailures 0
             ASSIGN forceRefresh False
             COMPARELT b ::verversion 0
-            JUMPT b label43
+            JUMPT b label31
             COMPAREEQ b naWatchStatus "Active"
-            JUMPT b label42
+            JUMPT b label30
             ASSIGN naWatchStatus "Active"
             CALLSTATIC Debug Trace ::NoneVar "Natural Athletics RC7: Active" 0
-            label42:
-            JUMP label61
-            label43:
+            label30:
+            JUMP label50
+            label31:
             COMPAREEQ b naWatchStatus "Extender unavailable"
-            JUMPT b label44
+            JUMPT b label32
             ASSIGN naWatchStatus "Extender unavailable"
             CALLSTATIC Debug Trace ::NoneVar "Natural Athletics RC7: Extender unavailable" 0
-            label44:
-            JUMP label61
-            label45:
+            label32:
+            JUMP label50
+            label33:
             ASSIGN forceRefresh False
-            JUMPT has label48
-            JUMPT ::ver0present label32
-            JUMPT ::ver1present label32
+            JUMPT has label36
+            JUMPT ::ver0present label22
+            JUMPT ::ver1present label22
             ASSIGN naWatchPhase 0
             ASSIGN naWatchFailures 0
             ASSIGN effectRecordsRefreshed True
             ASSIGN appliedSpeed 0.0
             COMPAREEQ b old 0.0
-            JUMPT b label46
+            JUMPT b label34
             CALLMETHOD SetValue ::CurrentBonus_var ::NoneVar 0.0
-            label46:
+            label34:
             COMPAREEQ b naWatchStatus "Off / zero target"
-            JUMPT b label47
+            JUMPT b label35
             ASSIGN naWatchStatus "Off / zero target"
             CALLSTATIC Debug Trace ::NoneVar "Natural Athletics RC7: Off / zero target" 0
-            label47:
-            JUMP label61
-            label48:
+            label35:
+            JUMP label50
+            label36:
             ASSIGN naWatchPhase 1
             CALLMETHOD RemoveSpell p removed ::AthleticsAbility_var
             CAST ::nativeArg ::AthleticsAbility_var
             CALLMETHOD HasSpell p has ::nativeArg
-            JUMPT has label53
-            JUMP label61
-            label49:
+            JUMPT has label41
+            JUMP label50
+            label37:
             COMPAREEQ b naWatchStatus "Binding invalid"
-            JUMPT b label50
+            JUMPT b label38
             ASSIGN naWatchStatus "Binding invalid"
             CALLSTATIC Debug Trace ::NoneVar "Natural Athletics RC7: Binding invalid" 0
-            label50:
-            JUMP label59
-            label51:
+            label38:
+            JUMP label48
+            label39:
             COMPAREEQ b naWatchStatus "Definition write failed"
-            JUMPT b label52
+            JUMPT b label40
             ASSIGN naWatchStatus "Definition write failed"
             CALLSTATIC Debug Trace ::NoneVar "Natural Athletics RC7: Definition write failed" 0
-            label52:
-            JUMP label59
-            label53:
+            label40:
+            JUMP label48
+            label41:
             COMPAREEQ b naWatchStatus "Removal failed"
-            JUMPT b label54
+            JUMPT b label42
             ASSIGN naWatchStatus "Removal failed"
             CALLSTATIC Debug Trace ::NoneVar "Natural Athletics RC7: Removal failed" 0
-            label54:
-            JUMP label59
-            label55:
+            label42:
+            JUMP label48
+            label43:
             COMPAREEQ b naWatchStatus "Effects not applied"
-            JUMPT b label56
+            JUMPT b label44
             ASSIGN naWatchStatus "Effects not applied"
             CALLSTATIC Debug Trace ::NoneVar "Natural Athletics RC7: Effects not applied" 0
-            label56:
-            JUMP label59
-            label57:
+            label44:
+            JUMP label48
+            label45:
+            COMPAREEQ b naWatchFailures 0
+            JUMPF b label46
+            ASSIGN naWatchFailures 1
+            JUMP label18
+            label46:
             COMPAREEQ b naWatchStatus "Magnitude mismatch"
-            JUMPT b label58
+            JUMPT b label47
             ASSIGN naWatchStatus "Magnitude mismatch"
             CALLSTATIC Debug Trace ::NoneVar "Natural Athletics RC7: Magnitude mismatch" 0
-            label58:
-            JUMP label59
-            label59:
+            label47:
+            JUMP label48
+            label48:
             COMPARELT b naWatchFailures 3
-            JUMPF b label60
+            JUMPF b label49
             IADD naWatchFailures naWatchFailures 1
-            label60:
+            label49:
             ASSIGN naWatchPhase 0
             ASSIGN forceRefresh False
             ASSIGN trainingApplied ::retryNow
-            JUMP label61
-            label61:
+            JUMP label50
+            label50:
             CALLMETHOD RefreshBreath self ::NoneVar p breathTarget
-            label62:
+            label51:
             RETURN None
           .endCode
         .endFunction
@@ -1640,6 +1583,7 @@
             .local effectIndex Int
             .local effect MagicEffect
             .local version Int
+            .local expected MagicEffect
           .endLocalTable
           .code
             CALLSTATIC Game GetPlayer p
@@ -1893,18 +1837,41 @@
             label35:
             COMPAREEQ b ::AthleticsAbility_var None
             JUMPT b label33
+            CALLMETHOD GetNumEffects ::AthleticsAbility_var count
+            COMPAREEQ b count 2
+            JUMPF b label33
+            IADD count effectIndex 2053
+            CALLSTATIC Game GetFormFromFile form count "NaturalAthletics.esp"
+            CAST expected form
             CALLMETHOD GetNthEffectMagicEffect ::AthleticsAbility_var effect effectIndex
             COMPAREEQ b effect None
             JUMPT b label33
+            COMPAREEQ b effect expected
+            JUMPF b label33
             CALLSTATIC SKSE GetPluginVersion version "powerofthree's Papyrus Extender"
             COMPARELT b version 0
             JUMPT b label33
             CALLMETHOD NAEffectActive self b p effect version
             JUMPF b label6
-            CALLMETHOD NAReadMagnitude self v p effect
+            CALLSTATIC PO3_SKSEFunctions HasActiveSpell b p ::AthleticsAbility_var
+            JUMPF b label6
+            JUMPF effectRecordsRefreshed label38
+            COMPAREEQ b naWatchPhase 0
+            JUMPF b label38
+            COMPAREEQ b effectIndex 0
+            JUMPF b label36
+            ASSIGN v appliedSpeed
+            JUMP label37
+            label36:
+            COMPAREEQ b ::CurrentBonus_var None
+            JUMPT b label33
+            CALLMETHOD GetValue ::CurrentBonus_var v
+            label37:
             COMPARELT b v 0.0
             JUMPT b label33
             JUMP label21
+            label38:
+            RETURN "Updating"
           .endCode
         .endFunction
         .function GetState
@@ -1968,35 +1935,8 @@
             .param effect MagicEffect
           .endParamTable
           .localTable
-            .local b Bool
-            .local arr ActiveMagicEffect[]
-            .local n Int
-            .local fx ActiveMagicEffect
-            .local source Form
-            .local mag Float
-            .local sourceSpell Spell
-            .local ::nativeArg ObjectReference
           .endLocalTable
           .code
-            CAST ::nativeArg actor
-            CALLSTATIC PO3_SKSEFunctions GetActiveMagicEffects arr ::nativeArg effect
-            COMPAREEQ b arr None
-            JUMPT b label0
-            ARRAYLENGTH n arr
-            COMPAREEQ b n 1
-            JUMPF b label0
-            ARRAYGETELEMENT fx arr 0
-            COMPAREEQ b fx None
-            JUMPT b label0
-            CALLSTATIC PO3_SKSEFunctions GetActiveEffectSpell source fx
-            CAST sourceSpell source
-            COMPAREEQ b sourceSpell ::AthleticsAbility_var
-            JUMPF b label0
-            CALLMETHOD GetMagnitude fx mag
-            COMPAREGTE b mag 0.0
-            JUMPF b label0
-            RETURN mag
-            label0:
             RETURN -1.0
           .endCode
         .endFunction
@@ -2009,37 +1949,8 @@
             .param effect MagicEffect
           .endParamTable
           .localTable
-            .local ::NoneVar None
-            .local b Bool
-            .local arr ActiveMagicEffect[]
-            .local n Int
-            .local fx ActiveMagicEffect
-            .local source Form
-            .local sourceSpell Spell
-            .local ::nativeArg ObjectReference
           .endLocalTable
           .code
-            CAST ::nativeArg actor
-            CALLSTATIC PO3_SKSEFunctions GetActiveMagicEffects arr ::nativeArg effect
-            COMPAREEQ b arr None
-            JUMPT b label2
-            ARRAYLENGTH n arr
-            COMPAREGT b n 0
-            JUMPF b label2
-            label0:
-            ISUBTRACT n n 1
-            ARRAYGETELEMENT fx arr n
-            COMPAREEQ b fx None
-            JUMPT b label1
-            CALLSTATIC PO3_SKSEFunctions GetActiveEffectSpell source fx
-            CAST sourceSpell source
-            COMPAREEQ b sourceSpell ::AthleticsAbility_var
-            JUMPF b label1
-            CALLMETHOD Dispel fx ::NoneVar
-            label1:
-            COMPAREGT b n 0
-            JUMPT b label0
-            label2:
             RETURN None
           .endCode
         .endFunction

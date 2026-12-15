@@ -16,7 +16,7 @@ ROOT = Path(__file__).resolve().parents[1]
 PLUGIN = "Enderal Talent Rotation.esp"
 SCRIPT = "ETR_CombatMCM"
 COOLDOWN = "_00e_game_talentcooldownsc"
-VERSION = "0.5.0-preview.4"
+VERSION = "0.5.0-preview.6"
 DLL = "EnderalTalentRotation.dll"
 MASTERS = ("Skyrim.esm", "Update.esm", "Enderal - Forgotten Stories.esm")
 HASHES = {
@@ -28,13 +28,34 @@ HASHES = {
 }
 
 # Name, shout, original tier-one spell, granting memory, and base effect.
-# All are Skyrim.esm file-relative IDs in Enderal's total conversion master.
+# IDs use the ESP master order. Affinities grant a spell instead of a memory perk.
+FS = 2 << 24
+RECALL = FS | 0x01EC77  # Learned directly on crafting the first trinket.
+AFFINITIES = {FS | 0x02F0E8, FS | 0x02F0E9, FS | 0x02F0EA}
 TALENTS = (
     ("Focus",       0x07FB42, 0x07FB48, 0x03FD4D, 0x07FA7A),
     ("Rocksolid",   0x066839, 0x067225, 0x069D64, 0x067243),
     ("Iron Maiden", 0x066838, 0x06720B, 0x069D6B, 0x067238),
     ("Assassination", 0x07FB43, 0x07FB4B, 0x0C0882, 0x07FA7D),
     ("Tempest",     0x07FB41, 0x07FB46, 0x07BCD6, 0x07FA7C),
+    ("Well of Life", 0x0B6E5F, 0x0B6E54, 0x069D09, 0x0B6E60),
+    ("Shock Nova", 0x10D1BA, 0x111E23, 0x069D1C, 0x10D1B2),
+    ("Archaic Might", 0x013E07, 0x013F3A, 0x069D4B, 0x07F82F),
+    ("Eye of the Storm", 0x03A473, 0x03A472, 0x069CEC, 0x03A46E),
+    ("Flash Powder", 0x03C6B3, 0x0F8625, 0x069D33, 0x0EEE92),
+    ("Psionic Veil", 0x03C6BD, 0x03C6BE, 0x0F8688, 0x067239),
+    ("Blade Dance", 0x066836, 0x067208, 0x069D5B, 0x06724F),
+    ("Fire Arrow", 0x05C233, 0x05C24D, 0x069CD3, 0x05BD36),
+    ("Skaraggian Stance", 0x066832, 0x067221, 0x0B651E, 0x067249),
+    ("Qyranian Stance", 0x066834, 0x0F865A, 0x069D54, 0x06723D),
+    ("Net of Souls", FS | 0x01E97C, FS | 0x01E976, FS | 0x01E95B, FS | 0x01E977),
+    ("United Souls", FS | 0x02F1AD, FS | 0x02F1A9, FS | 0x02F0EA, FS | 0x02F1A8),
+    ("Call Apparition", RECALL, FS | 0x01EC76, RECALL, FS | 0x01EC75),
+    ("Call of the Hunt", FS | 0x02EA9F, FS | 0x02EAB2, FS | 0x029BBD, FS | 0x02EAB1),
+    ("Detoxification", FS | 0x02EAA0, FS | 0x02EAC4, FS | 0x029BCA, FS | 0x02EAC5),
+    ("Switch Instinct", FS | 0x02EFD8, FS | 0x02EFD7, FS | 0x029BBE, FS | 0x02EFD6),
+    ("Colossus", FS | 0x02F19A, FS | 0x02F19E, FS | 0x02F0E9, FS | 0x02F19F),
+    ("Massacre", FS | 0x02F395, FS | 0x02F390, FS | 0x02F0E8, FS | 0x02F38F),
 )
 RACES = (0x013741, 0x013743, 0x013746, 0x013748)
 NATIVE_COOLDOWN = 0x10D1AF
@@ -54,12 +75,19 @@ def validate_bindings(data):
     index = load_plugins(data, MASTERS, kinds)
     base = MASTERS[0]
     for name, shout, spell, perk, effect in TALENTS:
-        s, sp, p, m = (index[(base, form)] for form in (shout, spell, perk, effect))
-        if (s.tag, sp.tag, p.tag, m.tag) != (b"SHOU", b"SPEL", b"PERK", b"MGEF"):
+        s, sp, p, m = (index[(MASTERS[form >> 24], form & 0xFFFFFF)] for form in (shout, spell, perk, effect))
+        grant_type = b"SPEL" if perk in AFFINITIES else b"PERK"
+        if shout == RECALL:
+            grant_type = b"SHOU"
+        if (s.tag, sp.tag, p.tag, m.tag) != (b"SHOU", b"SPEL", grant_type, b"MGEF"):
             raise ValueError(f"Wrong record type for {name}")
         if any(s.ref(tier, 4) != sp.key for tier in s.fields[b"SNAM"]) or len(s.fields[b"SNAM"]) != 3:
             raise ValueError(f"Invalid shout tier data for {name}")
-        if m.key not in {sp.ref(e) for e in sp.fields[b"EFID"]}:
+        for tier in s.fields[b"SNAM"]:
+            recovery = struct.unpack_from("<f", tier, 8)[0]
+            if (shout == RECALL and recovery != 0) or (shout != RECALL and recovery <= 0):
+                raise ValueError(f"Unexpected recovery for {name}")
+        if m.key != sp.ref(sp.first(b"EFID")):
             raise ValueError(f"Missing audited effect for {name}")
         if struct.unpack_from("<II", sp.first(b"SPIT"), 16) != (1, 0):
             raise ValueError(f"{name} is no longer fire-and-forget self-delivery")

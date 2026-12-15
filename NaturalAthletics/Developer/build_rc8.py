@@ -1,4 +1,4 @@
-"""Build Natural Athletics RC8.4 from the RC7 inputs."""
+"""Build Natural Athletics RC8.5 from the RC7 inputs."""
 from pathlib import Path
 import struct as st
 import json
@@ -52,6 +52,15 @@ def menu(data:bytes)->bytes:
  e.replace('RefreshStats',a.finish());result=e.finish();verify(e,result,{'RefreshStats'});return result
 
 
+def check_magnitude(asm, value, target, failure):
+    delta = R('::retryDelta')
+    asm.emit(4, delta, value, target)
+    asm.lt(b, delta, F(-.001))
+    asm.jt(b, failure)
+    asm.gt(b, delta, F(.001))
+    asm.jt(b, failure)
+
+
 def applied_effects(data: bytes) -> bytes:
     editor = Editor(data)
     functions = editor.p.functions
@@ -76,7 +85,46 @@ def applied_effects(data: bytes) -> bytes:
     off = instructions.index((13, [R('appliedSpeed'), F(0)]))
     asm = Asm(instructions)
     for i, (op, args) in enumerate(instructions):
-        if i in effect_checks:
+        # RC7 offsets refer to the fixed input after player(). Do not pass
+        # ActiveMagicEffect objects through Papyrus, even for periodic audits.
+        if i == 144:
+            assert instructions[148][1][0] == R('NAReadMagnitude')
+            # Compare both definitions on load / sparse audit. Rebuild only
+            # on drift, never just because an instance cannot be inspected.
+            for index, desired in enumerate(('speed', 'target')):
+                asm.call(ability, 'GetNthEffectMagnitude', R('::defmag'), I(index))
+                check_magnitude(asm, R('::defmag'), R(desired), f'old{replace}')
+            asm.j('old266')
+        elif 145 <= i < 188 or 213 <= i < 219:
+            # Retain DispelSpell(our ability) and bounded retries for orphans.
+            continue
+        elif i == 223:
+            assert args == [R('naWatchPhase'), I(2)]
+            asm.assign(migrated, B(False))
+            asm.copy(i, i + 1)
+        elif i == 231:
+            assert args == [R('::uncertain'), B(False)]
+            continue
+        elif i == 321:
+            # Changes to Stamina or swimming during the four-second window
+            # get one immediate retry. Repeated drift uses normal backoff.
+            asm.label('old321')
+            asm.eq(b, R('naWatchFailures'), I(0))
+            asm.jf(b, 'backoff')
+            asm.assign(R('naWatchFailures'), I(1))
+            asm.j(f'old{replace}')
+            asm.label('backoff')
+            asm.emit(op, *args)
+        elif i in (236, 251):
+            # A definition edit or slider change between AddSpell and the
+            # verification tick must never be recorded as a successful add.
+            assert instructions[i+3][1][0] == R('NAReadMagnitude')
+            asm.label(f'old{i}')
+            mag, desired = ('::ver0mag', 'speed') if i == 236 else ('::ver1mag', 'target')
+            check_magnitude(asm, R(mag), R(desired), 'old321')
+        elif 236 < i < 247 or 251 < i < 262:
+            continue
+        elif i in effect_checks:
             asm.label(f'old{i}')
             asm.emit(14, expected_effect, R('form'))
             asm.eq(b, effect_checks[i], expected_effect)
@@ -88,30 +136,15 @@ def applied_effects(data: bytes) -> bytes:
             else:
                 asm.assign(migrated, B(True))
             asm.emit(op, *args)
-        elif op == 16 and args[1:] == [R('::defmag'), F(0)]:
-            # The watchdog treats a zero native read as inconclusive.
-            asm.label(f'old{i}')
-            asm.emit(17, *args)
         else:
             asm.copy(i, i + 1)
+    refresh['locals'] = [pair for pair in refresh['locals'] if pair[0] != '::uncertain']
     editor.replace('Refresh', asm.finish())
 
-    for name in ('NAReadMagnitude', 'NAClearOwnOrphans'):
-        function = functions[name]
-        instructions = function['ins']
-        index = instructions.index((15, [b, R('source'), ability]))
-        function['locals'].append(('sourceSpell', 'Spell'))
-        asm = Asm(instructions)
-        asm.copy(0, index)
-        asm.label(f'old{index}')
-        asm.emit(14, R('sourceSpell'), R('source'))
-        asm.eq(b, R('sourceSpell'), ability)
-        asm.copy(index + 1, len(instructions))
-        if name == 'NAReadMagnitude':
-            # A verified handle can legitimately report a zero-magnitude effect.
-            check = instructions.index((18, [b, R('mag'), F(0)]))
-            asm.ins[asm.labels[f'old{check}']] = (19, [b, R('mag'), F(0)])
-        editor.replace(name, asm.finish())
+    # Preserve old entry points for save compatibility, with no native calls.
+    for name, result in (('NAReadMagnitude', F(-1)), ('NAClearOwnOrphans', N)):
+        functions[name]['locals'] = []
+        editor.replace(name, [(26, [result])])
 
     dashboard = functions['DashboardStat']
     instructions = dashboard['ins']
@@ -119,7 +152,7 @@ def applied_effects(data: bytes) -> bytes:
     dashboard['locals'] = [
         (name, kind) for name, kind in dashboard['locals']
         if not name.startswith(('::display', 'display'))
-    ] + [('effectIndex', 'Int'), ('effect', 'MagicEffect'), ('version', 'Int')]
+    ] + [('effectIndex', 'Int'), ('effect', 'MagicEffect'), ('version', 'Int'), ('expected', 'MagicEffect')]
     asm = Asm(instructions)
     asm.copy(0, 46)
     asm.label('old46')
@@ -133,18 +166,43 @@ def applied_effects(data: bytes) -> bytes:
     asm.label('liveEffect')
     asm.eq(b, ability, N)
     asm.jt(b, 'old280')
+    asm.call(ability, 'GetNumEffects', R('count'))
+    asm.eq(b, R('count'), I(2))
+    asm.jf(b, 'old280')
+    asm.emit(1, R('count'), R('effectIndex'), I(0x805))
+    asm.static('Game', 'GetFormFromFile', R('form'), R('count'), S('NaturalAthletics.esp'))
+    asm.emit(14, R('expected'), R('form'))
     asm.call(ability, 'GetNthEffectMagicEffect', R('effect'), R('effectIndex'))
     asm.eq(b, R('effect'), N)
     asm.jt(b, 'old280')
+    asm.eq(b, R('effect'), R('expected'))
+    asm.jf(b, 'old280')
     asm.static('SKSE', 'GetPluginVersion', R('version'), S("powerofthree's Papyrus Extender"))
     asm.lt(b, R('version'), I(0))
     asm.jt(b, 'old280')
     asm.call(SELF, 'NAEffectActive', b, R('p'), R('effect'), R('version'))
     asm.jf(b, 'old86')  # No active effect contributes zero.
-    asm.call(SELF, 'NAReadMagnitude', R('v'), R('p'), R('effect'))
+    # A menu can open between removal, addition and verification. Never
+    # show the next target or the previous bonus for an unverified cast.
+    asm.static('PO3_SKSEFunctions', 'HasActiveSpell', b, R('p'), ability)
+    asm.jf(b, 'old86')
+    asm.jf(migrated, 'pending')
+    asm.eq(b, R('naWatchPhase'), I(0))
+    asm.jf(b, 'pending')
+    asm.eq(b, R('effectIndex'), I(0))
+    asm.jf(b, 'jumpValue')
+    asm.assign(R('v'), R('appliedSpeed'))
+    asm.j('formatBonus')
+    asm.label('jumpValue')
+    asm.eq(b, R('::CurrentBonus_var'), N)
+    asm.jt(b, 'old280')
+    asm.call(R('::CurrentBonus_var'), 'GetValue', R('v'))
+    asm.label('formatBonus')
     asm.lt(b, R('v'), F(0))
     asm.jt(b, 'old280')
     asm.j('old166')
+    asm.label('pending')
+    asm.emit(26, S('Updating'))
     editor.replace('DashboardStat', asm.finish())
     result = editor.finish()
     verify(editor, result, {'Refresh', 'NAReadMagnitude', 'NAClearOwnOrphans', 'DashboardStat'})
@@ -158,8 +216,6 @@ def fix_native_argument_types(data: bytes) -> bytes:
     functions = {
         'Refresh': (('HasSpell',), '::AthleticsAbility_var', 'Form', 3),
         'SyncTrainingAbility': (('HasSpell',), 'trainAbility', 'Form', 2),
-        'NAReadMagnitude': (('GetActiveMagicEffects',), 'actor', 'ObjectReference', 1),
-        'NAClearOwnOrphans': (('GetActiveMagicEffects',), 'actor', 'ObjectReference', 1),
         'ReadBaseline': (('GetFormEditorID', 'GetFormModName'), 'race', 'Form', 2),
     }
     for name, (callees, value, param_type, count) in functions.items():
@@ -262,7 +318,7 @@ def config():
  def toggle(label,fid,default,help):return {'type':'toggle','id':'setting'+format(fid,'x'),'text':label,'help':help,'valueOptions':{'sourceType':'GlobalValue','sourceForm':f'NaturalAthletics.esp|{fid:x}','defaultValue':default}}
  def slider(label,fid,default,lo,hi,step,decimals,help):return {'type':'slider','id':'setting'+format(fid,'x'),'text':label,'help':help,'valueOptions':{'sourceType':'GlobalValue','sourceForm':f'NaturalAthletics.esp|{fid:x}','defaultValue':default,'min':lo,'max':hi,'step':step,'formatString':'{'+str(decimals)+'}'}}
  def rate(label,fid,default):return slider(label,fid,default,0,1,.01,2,'Percent bonus per point of maximum Stamina above the baseline. Zero disables this bonus independently.')
- main=[header('Athletics settings'),toggle('Mod enabled',0x802,1,'Enable or disable Natural Athletics.'),slider('Starting Stamina',0x801,-1,-1,500,1,0,'Baseline maximum Stamina. -1 requests automatic baseline detection.'),rate('Move speed per Stamina',0x808,.2),rate('Jump height per Stamina',0x813,.1),rate('Swim speed per Stamina',0x80a,.2),rate('Breath time per Stamina',0x80b,.2),header('Current statistics'),stat('Baseline','Starting Stamina'),stat('Maximum','Maximum Stamina'),stat('BaseStamina','Base Stamina'),stat('Land','Movement speed','Applied Natural Athletics movement bonus, using the swimming rate while swimming.'),stat('Jump','Jump height','Applied Natural Athletics jump bonus. The game needs Jumping Bonus support to change jump height.'),stat('Swim','Swim speed target'),stat('Breath','Breath time target')]
+ main=[header('Athletics settings'),toggle('Mod enabled',0x802,1,'Enable or disable Natural Athletics.'),slider('Starting Stamina',0x801,-1,-1,500,1,0,'Baseline maximum Stamina. -1 requests automatic baseline detection.'),rate('Move speed per Stamina',0x808,.2),rate('Jump height per Stamina',0x813,.1),rate('Swim speed per Stamina',0x80a,.2),rate('Breath time per Stamina',0x80b,.2),header('Current statistics'),stat('Baseline','Starting Stamina'),stat('Maximum','Maximum Stamina'),stat('BaseStamina','Base Stamina'),stat('Land','Movement speed','Last confirmed movement bonus while the effect is active. Uses the swimming rate in water.'),stat('Jump','Jump height','Last confirmed jump bonus while the effect is active. The game needs Jumping Bonus support to change jump height.'),stat('Swim','Swim speed target'),stat('Breath','Breath time target')]
  training=[header('Endurance training'),toggle('Endurance training enabled',0x80c,1,'Earn permanent base Stamina through distance travelled.'),slider('Initial distance (m)',0x80d,1000,100,10000,50,0,'Distance required for the first milestone.'),slider('Distance increase per milestone (m)',0x812,50,0,1000,10,0,'Add this distance to each successive milestone requirement.'),slider('Stamina reward',0x80e,1,1,10,1,0,'Permanent base Stamina gained per milestone.'),toggle('Training notifications',0x80f,1,'Notify when a Stamina reward is verified.'),header('Training statistics'),stat('Earned','Stamina earned'),stat('AppliedTraining','Stamina applied'),stat('Milestones','Milestones'),stat('Distance','Total distance'),stat('Next','Next milestone distance'),stat('Remaining','Distance remaining'),stat('Progress','Milestone progress'),stat('TrainingStatus','Training status'),{'type':'text','text':'Refresh statistics','valueOptions':{'value':'Refresh'},'action':{'type':'CallFunction','function':'ShowTrainingStats','form':'NaturalAthletics.esp|809','scriptName':'NA_ConfigMenu'}}]
  refresh=training.pop()
  training.insert(6,refresh)
@@ -275,4 +331,4 @@ def config():
  # MCM Helper uses top-level content on open. The named page lets players return to Athletics.
  return {'modName':'NaturalAthletics','displayName':'Natural Athletics','content':main,'pages':[{'pageDisplayName':'Athletics','content':main},{'pageDisplayName':'Endurance Training','content':training}]}
 if __name__=='__main__':
- (OUT/'Scripts').mkdir(parents=True,exist_ok=True);(OUT/'Scripts/NA_PlayerAlias.pex').write_bytes(fix_native_argument_types(applied_effects(player((INPUT/'NA_PlayerAlias_RC7.pex').read_bytes()))));(OUT/'Scripts/NA_ConfigMenu.pex').write_bytes(menu((INPUT/'NA_ConfigMenu.pex').read_bytes()));(OUT/'NaturalAthletics.esp').write_bytes(esp((INPUT/'NaturalAthletics.esp').read_bytes()));dest=OUT/'MCM/Config/NaturalAthletics/config.json';dest.parent.mkdir(parents=True,exist_ok=True);dest.write_text(json.dumps(config(),indent=2)+'\n');print('Built RC8.4.')
+ (OUT/'Scripts').mkdir(parents=True,exist_ok=True);(OUT/'Scripts/NA_PlayerAlias.pex').write_bytes(fix_native_argument_types(applied_effects(player((INPUT/'NA_PlayerAlias_RC7.pex').read_bytes()))));(OUT/'Scripts/NA_ConfigMenu.pex').write_bytes(menu((INPUT/'NA_ConfigMenu.pex').read_bytes()));(OUT/'NaturalAthletics.esp').write_bytes(esp((INPUT/'NaturalAthletics.esp').read_bytes()));dest=OUT/'MCM/Config/NaturalAthletics/config.json';dest.parent.mkdir(parents=True,exist_ok=True);dest.write_text(json.dumps(config(),indent=2)+'\n');print('Built RC8.5.')

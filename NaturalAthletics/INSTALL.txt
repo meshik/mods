@@ -1,4 +1,4 @@
-Natural Athletics v0.5 RC8.4
+Natural Athletics v0.5 RC8.5
 Enderal Special Edition 2.1.4.4, Steam runtime 1.7.104
 
 Install this ZIP through your mod manager and enable NaturalAthletics.esp.
@@ -7,9 +7,16 @@ close Enderal and replace the previous Natural Athletics files in place.
 Keep the existing ESP filename and back up a save and its SKSE co-save.
 
 Requirements
-  Matching SKSE, SkyUI, MCM Helper, Papyrus Extender and PapyrusUtil.
+  Matching SKSE, SkyUI, MCM Helper, PapyrusUtil and Papyrus Extender
+  with HasActiveMagicEffect and HasActiveSpell (checked against 6.5.2).
   Jump height requires powerofthree's Tweaks or another compatible
   implementation of Jumping Bonus for your game runtime.
+
+Movement speed and jump height
+  Each row shows the last bonus confirmed by the controller while the
+  ability and corresponding effect are active. An inactive bonus shows 0%.
+  If you see Updating, resume gameplay for a few seconds and reopen MCM.
+  Rates changed in MCM take effect after you close the menu.
 
 Smoke test
   Load an existing save and give the effects a few seconds to refresh in
