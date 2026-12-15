@@ -1,11 +1,12 @@
-Enderal Enemy Respawn 0.2.0 Preview
+Enderal Enemy Respawn 0.4.0 Preview
 
 Requirements
 ------------
 Steam Enderal Special Edition 2.1.4.4 (game runtime 1.7.104), the bundled
 SKSE 2.3.1, and a compatible Address Library and powerofthree's Papyrus
-Extender. The preview was built against the installed Papyrus Extender
-6.5.2.1. https://www.nexusmods.com/skyrimspecialedition/mods/22854
+Extender. Timers and progression require PapyrusUtil 4.8 or newer with a
+DLL compatible with Enderal's runtime. The preview targets Papyrus
+Extender 6.5.2. https://www.nexusmods.com/skyrimspecialedition/mods/22854
 
 Installation
 ------------
@@ -13,27 +14,54 @@ Install the ZIP with a mod manager or extract it into Enderal's Data
 directory. Enable Enderal Enemy Respawn.esp and launch through SKSE.
 Keep a pre-install save for removal or testing. Existing saves can
 start the new controller through the packaged SEQ.
-To upgrade from an earlier preview, replace the files using the new archive. Keep
-the plugin enabled under its existing name.
+To upgrade from an earlier preview, close Enderal and replace the files
+using the new archive. Keep the plugin enabled under its existing name.
+Keep the matching .skse co-save. The controller checks nearby bodies
+after loading and imports their original death times when available.
+If the game has lost an old body's timestamp, the 124-hour timer starts
+when this version first sees the corpse. New kills get their own timers.
+
+Quick check
+-----------
+Open a dead enemy's inventory, close it, then open the console with ~.
+Look for a line starting with [EER]. It shows the remaining game hours
+rounded up, a pending respawn, or the reason the enemy is excluded.
+This check works without advancing time. The controller also writes
+[EER] events to Papyrus.0.log when script logging is enabled.
 
 Behavior
 --------
 An eligible enemy can return after 124 game hours from death. The mod
-checks about once per in-game hour, on cell arrival, and after loading
-a save. After waiting or sleeping, unpause and allow several seconds
-for the check. Resetting an enemy restores its inventory.
+checks the player's cell first, then attached exterior cells. It checks
+on arrival, on load, after sleep or waiting, about once per game hour,
+and when a known nearby timer expires. Unpause for several seconds to
+let the check run. Resetting an enemy restores its inventory.
 
 In-cell respawns cover 2,295 ordinary Enderal enemy placements,
-including enemies without the vanilla Respawn flag. A valid engine
-death timer is required. Named enemies, quest actors, unique set-item
-carriers, special scripted encounters, and actors whose bodies are removed,
-disabled, or converted to ash are excluded. Third-party placements use
-their usual behavior.
+including enemies without the vanilla Respawn flag. Named enemies,
+quest actors, unique set-item carriers, special scripted encounters, and
+actors whose bodies are removed, disabled, or converted to ash are
+excluded. Third-party placements use their usual behavior.
 
 The 124-hour enemy timer also applies in cleared cells. Chests, loose
 items, plants, and other environmental resources follow the game's
-normal reset rules. An enemy revisited after time away can return via
-the mod when the game still exposes its death timer.
+normal reset rules. A tracked body can return after time away even if
+the game has discarded its original death timestamp.
+
+Respawn progression
+-------------------
+An enemy gains one rank per successful mod respawn, with a cap of 15.
+The first encounter uses its normal stats and rewards. Each rank adds
+5% of its base health, 3 percentage points of physical and Destruction
+damage, and 5% bonus XP on kills Enderal credits. XP rounds to the nearest
+point and can appear as a separate notification. The displayed level
+uses the enemy's original record.
+
+The bonus loot is in the enemy's inventory. Coin rewards add one penny
+per rank. Material rewards add one item per five ranks and a 20% chance
+per remainder rank to add one more. At rank 15 this yields 15 pennies
+or 3 extra materials, according to the enemy's loot pool. The rank
+survives save/load through PapyrusUtil's SKSE co-save.
 
 Preview smoke test
 ------------------
@@ -44,15 +72,18 @@ Preview smoke test
 2. Advance a little less than 124 game hours. Check that the bandit is
    still dead. Advance beyond 125 game hours and allow several seconds
    in unpaused play. Check that the bandit returns to its placed
-   position with normal equipment and behavior. Confirm the cell itself
-   did not reset.
+   position with normal equipment and behavior. Compare its health with
+   a fresh bandit sharing the same base, verify the respawned bandit
+   dropped a bonus penny and gained bonus XP on the credited kill,
+   and confirm the cell itself did not reset.
 3. Repeat with a save and reload partway through the timer. Verify an
    ordinary outdoor Wolf or Coastal Deerstalker the same way. These
    families include enemies without the vanilla Respawn flag. Check
-   that a named enemy stays dead after the same wait.
+   that a named enemy stays dead after the same wait. Check that the
+   tested enemy keeps its progression across the reload.
 
 Credits
 -------
 SureAI for Enderal. The Enderal SE team for the Special Edition port.
-The SKSE team and powerofthree for the runtime APIs. cecell for SkQE
-and the xEdit team for the plugin validation tools.
+The SKSE team, powerofthree, and the PapyrusUtil authors for runtime
+APIs. cecell for SkQE and the xEdit team for the plugin validation tools.

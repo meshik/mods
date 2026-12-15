@@ -4,14 +4,14 @@ import argparse
 from hashlib import file_digest
 from pathlib import Path
 import re
-from struct import pack, unpack_from
+from struct import pack, pack_into, unpack_from
 import subprocess
 import sys
 from zlib import decompress
 
 ROOT = Path(__file__).resolve().parent
 sys.path.insert(0, str(ROOT.parent / "EnderalTalentRotation" / "tools"))
-from records import HEADER, Record, fields, local_ref, text
+from records import HEADER, Record, fields, load_plugins, local_ref, text
 
 MASTERS = {
     "Skyrim.esm": "92f5d5490ef9216b67c6bf5986e52dcba75dab5d0fe892c76a0e535eaa4e76e4",
@@ -20,6 +20,9 @@ MASTERS = {
 }
 NAME = "Enderal Enemy Respawn"
 SCRIPT = "EER_PlayerAlias"
+PROGRESSION = "EER_Progression"
+MAX_RANK = 15
+MAX_HEALTH_BONUS = 1024
 WATCH = {b"TES4", b"ACHR", b"NPC_", b"CELL", b"WRLD", b"ECZN", b"QUST", b"LCTN", b"FACT"}
 
 # These factions contain hostile actors that can be unaggressive until the
@@ -58,6 +61,47 @@ NAMED_BASES = set("""
 # These individual Lost One placements carry unique set pieces. The same
 # bases are also used for ordinary encounters elsewhere.
 SPECIAL_PLACEMENTS = {("Skyrim.esm", ref) for ref in (0x02323A, 0x036D6A, 0x13CA4C)}
+
+# A common reward from, or appropriate to, each stock death-item pool.
+# Equipment, unique items, crafting plans, and chest loot are excluded.
+DEATH_REWARDS = {
+    "_00E_FS_DeathItem_Human": "Gold001",
+    "_00E_WolfDeathItem": "WolfPelt",
+    "DeathItemMudCrab01": "MudcrabChitin",
+    "DeathItemDraugr": "BoneMeal",
+    "DeathItemTroll": "TrollFat",
+    "DeathItemFrostAtronach": "FrostSalts",
+    "DeathItemSabrecat": "SabreCatPelt",
+    "DeathItemChaurus": "ChaurusEggs",
+    "DeathItemStormAtronach": "VoidSalts",
+    "DeathItemFlameAtronach": "FireSalts",
+    "DeathItemSpriggan": "Taproot",
+    "DeathItemBear": "BearClaws",
+    "DeathItemBearCave": "BearClaws",
+    "DeathItemSteppeCrusher": "FoodVenison",
+    "_00E_DeathItemTyarge": "_00E_TyargeFat",
+    "DeathItemGhost": "Ectoplasm",
+    "DeathItemMammoth": "FoodMammothMeat",
+    "DeathItemBearSnow": "BearClaws",
+    "DeathItemHorker": "FoodHorkerMeat",
+    "DeathItemSlaughterfish": "SlaughterfishScales",
+    "_00E_FS_DeathItemLostOneGiant": "BoneMeal",
+    "DeathItemDwarvenCenturion": "DwarvenOil",
+}
+FACTION_REWARDS = {
+    "BanditFaction": "Gold001",
+    "NehrimArmyFaction": "Gold001",
+    "ArpFaction": "Gold001",
+    "UndeadFaction": "BoneMeal",
+    "SpiderFaction": "SpiderEgg",
+    "StarlingBotFaction": "DwarvenOil",
+    "Creature_BoneripperFaction": "BoneMeal",
+    "Creature_RatBigFaction": "SkeeverTail",
+    "Creature_DeerstalkerFaction": "WolfPelt",
+    "Creature_VatyrFaction": "VatyrEar01",
+    "MagicCreatureFaction": "Ectoplasm",
+    "PossessedFaction": "Gold001",
+}
 
 
 def walk(data, start=0, end=None, cell=0, world=0):
@@ -224,16 +268,87 @@ def form_id(key):
     return (list(MASTERS).index(master) << 24) | value
 
 
-def make_plugin(encounters):
+def bonus_loot_groups(data, index, encounters):
+    items = load_plugins(data, MASTERS, {b"LVLI", b"INGR", b"MISC", b"ALCH"})
+    by_name = {r.editor_id.lower(): r.key for r in items.values()}
+    groups = {}
+    for key in set(encounters.values()):
+        base = index[key]
+        traits = template_source(base, 1, index)
+        death_item = items.get(traits.ref(traits.first(b"INAM"))) if traits and traits.first(b"INAM") else None
+        reward = DEATH_REWARDS.get(death_item.editor_id) if death_item else None
+        if not reward:
+            affiliations = template_source(base, 4, index)
+            factions = {index[affiliations.ref(value)].editor_id for value in affiliations.fields[b"SNAM"]}
+            reward = next((item for faction, item in FACTION_REWARDS.items() if faction in factions), None)
+        if not reward:
+            raise ValueError(f"No audited bonus loot for {base.editor_id}")
+        groups.setdefault(by_name[reward.lower()], []).append(key)
+    return groups
+
+
+def form_list(name, refs, ident):
+    body = sub(b"EDID", z("EER_" + name))
+    body += b"".join(sub(b"LNAM", pack("<I", ref)) for ref in refs)
+    return record(b"FLST", body, ident)
+
+
+def value_effect(name, actor_value, ident):
+    data = bytearray(152)
+    # Recover, no hit event, no duration/area, hidden, no hit visual.
+    pack_into("<I", data, 0, 0x08008A12)
+    pack_into("<ii", data, 12, -1, -1)  # no skill or resistance
+    pack_into("<i", data, 68, actor_value)  # value modifier, constant effect, self
+    pack_into("<i", data, 88, -1)  # no secondary actor value
+    body = sub(b"EDID", z("EER_" + name)) + sub(b"FULL", z(name))
+    return record(b"MGEF", body + sub(b"DATA", data), ident)
+
+
+def ability(name, effects, ident):
+    body = sub(b"EDID", z("EER_" + name)) + sub(b"OBND", bytes(12))
+    body += sub(b"FULL", z(name)) + sub(b"DESC", z(""))
+    # Costless ability, constant effect, self-delivery, no absorption.
+    body += sub(b"SPIT", pack("<9I", 0, 0x00300001, 4, 0, 0, 0, 0, 0, 0))
+    for effect_id, magnitude in effects:
+        body += sub(b"EFID", pack("<I", effect_id)) + sub(b"EFIT", pack("<fII", magnitude, 0, 0))
+    return record(b"SPEL", body, ident)
+
+
+def make_plugin(encounters, loot_groups):
     quest_id = (len(MASTERS) << 24) | 0x800
     lists = b""
     alias = w(SCRIPT) + pack("<BH", 0, 2)
     for offset, (name, items) in enumerate((("EncounterActors", encounters), ("EncounterBases", set(encounters.values()))), 1):
         list_id = quest_id + offset
-        body = sub(b"EDID", z("EER_" + name))
-        body += b"".join(sub(b"LNAM", pack("<I", item)) for item in sorted(map(form_id, items)))
-        lists += record(b"FLST", body, list_id)
+        lists += form_list(name, sorted(map(form_id, items)), list_id)
         alias += w(name) + pack("<BBHhI", 1, 1, 0, -1, list_id)
+
+    loot_list_id = quest_id + 0x30
+    loot_ids = []
+    for offset, (loot, bases) in enumerate(sorted(loot_groups.items()), 1):
+        ident = loot_list_id + offset
+        if ident >= quest_id + 0x100:
+            raise ValueError("Loot form lists overlap the health abilities")
+        refs = [form_id(loot), *sorted(map(form_id, bases))]
+        lists += form_list(f"BonusLoot{offset}", refs, ident)
+        loot_ids.append(ident)
+    lists += form_list("BonusLootGroups", loot_ids, loot_list_id)
+
+    health_id, physical_id, magic_id = (quest_id + offset for offset in (3, 4, 5))
+    magic_effects = (
+        value_effect("RespawnHealth", 24, health_id)
+        + value_effect("RespawnPhysicalDamage", 154, physical_id)
+        + value_effect("RespawnDestructionDamage", 149, magic_id)
+    )
+    abilities = b"".join(
+        ability(f"RespawnDamageRank{rank}", [(physical_id, rank * 0.03), (magic_id, rank * 3.0)],
+                quest_id + 0x10 + rank)
+        for rank in range(1, MAX_RANK + 1)
+    )
+    abilities += b"".join(
+        ability(f"RespawnHealth{amount}", [(health_id, float(amount))], quest_id + 0xFF + amount)
+        for amount in range(1, MAX_HEALTH_BONUS + 1)
+    )
 
     # A start-game-enabled quest with its script attached to the player alias.
     vmad = pack("<HHH", 5, 2, 0) + pack("<BHHH", 2, 0, 0, 1)
@@ -244,10 +359,12 @@ def make_plugin(encounters):
     quest += sub(b"ALST", bytes(4)) + sub(b"ALID", z("PlayerRef")) + sub(b"FNAM", bytes(4))
     quest += sub(b"ALFR", pack("<I", 0x14)) + sub(b"VTCK", bytes(4)) + sub(b"ALED", b"")
 
-    header = sub(b"HEDR", pack("<fII", 1.7, 5, 0x803)) + sub(b"CNAM", z(NAME))
+    count = 11 + len(loot_ids) + MAX_RANK + MAX_HEALTH_BONUS
+    header = sub(b"HEDR", pack("<fII", 1.7, count, 0x900 + MAX_HEALTH_BONUS)) + sub(b"CNAM", z(NAME))
     for master in MASTERS:
         header += sub(b"MAST", z(master)) + sub(b"DATA", bytes(8))
     plugin = record(b"TES4", header, flags=0x200)
+    plugin += group(b"SPEL", abilities) + group(b"MGEF", magic_effects)
     plugin += group(b"QUST", record(b"QUST", quest, quest_id)) + group(b"FLST", lists)
     return plugin, pack("<I", quest_id)
 
@@ -263,19 +380,20 @@ def main():
     encounters = select_encounters(index, placements)
     if not encounters:
         raise ValueError("No eligible encounters were found")
-    plugin, seq = make_plugin(encounters)
+    plugin, seq = make_plugin(encounters, bonus_loot_groups(game, index, encounters))
     output = ROOT / "Data"
     for directory in (output / "Scripts", output / "SEQ", ROOT / "local"):
         directory.mkdir(parents=True, exist_ok=True)
     imports = ";".join(map(str, (ROOT / "source", source, game / "Source" / "Scripts")))
-    subprocess.run(
-        [str(args.compiler.resolve()), "compile", str(ROOT / "source" / (SCRIPT + ".psc")),
-         "--import", imports, "--flags", str(source / "TESV_Papyrus_Flags.flg"),
-         "--out", str(output / "Scripts"), "--user", "EER", "--computer", "EER"],
-        check=True,
-    )
-    if not (output / "Scripts" / (SCRIPT + ".pex")).read_bytes().startswith(bytes.fromhex("fa57c0de0302")):
-        raise ValueError("Unexpected compiled Papyrus format")
+    for script in (PROGRESSION, SCRIPT):
+        subprocess.run(
+            [str(args.compiler.resolve()), "compile", str(ROOT / "source" / (script + ".psc")),
+             "--import", imports, "--flags", str(source / "TESV_Papyrus_Flags.flg"),
+             "--out", str(output / "Scripts"), "--user", "EER", "--computer", "EER"],
+            check=True,
+        )
+        if not (output / "Scripts" / (script + ".pex")).read_bytes().startswith(bytes.fromhex("fa57c0de0302")):
+            raise ValueError(f"Unexpected compiled Papyrus format for {script}")
     (output / (NAME + ".esp")).write_bytes(plugin)
     (output / "SEQ" / (NAME + ".seq")).write_bytes(seq)
     audit = ["reference\tbase\tcell"]

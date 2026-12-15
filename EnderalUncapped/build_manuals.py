@@ -107,7 +107,6 @@ def resources(index):
             (b"FULL", z(name)),
             (b"KSIZ", stock.first(b"KSIZ")),
             (b"KWDA", stock.first(b"KWDA")),
-            (b"DESC", z("Requires base skill 100. Study for one rank and pay a rank-based fee.")),
             (b"MODL", stock.first(b"MODL")),
             (b"MODT", stock.first(b"MODT")),
             (b"DATA", stock.first(b"DATA")),
@@ -126,7 +125,7 @@ def resources(index):
             (b"KWDA", effect.first(b"KWDA")),
             (b"DATA", effect.first(b"DATA")),
             *[(b"SNDD", sound) for sound in effect.fields[b"SNDD"]],
-            (b"DNAM", z("Spend one skill point and pay the current study fee.")),
+            (b"DNAM", z("Requires base skill 100. Spend one skill point and pay the current study fee.")),
         )
         manuals[base, stock_id] = manual_id
         output.extend(((b"ALCH", manual_id, manual), (b"MGEF", effect_id, magic)))
@@ -212,7 +211,9 @@ def build(data, output):
           ((b"MAST", z(master)), (b"DATA", bytes(8)))],
     )
     plugin = record(b"TES4", metadata, flags=0x200)
-    plugin += b"".join(group(tag, b"".join(groups[tag])) for tag in sorted(groups))
+    # Follow the masters' group order. Load effects before the items using them.
+    order = (b"MGEF", b"CONT", b"ALCH", b"QUST", b"MESG")
+    plugin += b"".join(group(tag, b"".join(groups[tag])) for tag in order)
     output.mkdir(parents=True, exist_ok=True)
     (output / (PLUGIN + ".esp")).write_bytes(plugin)
     seq = output / "SEQ" / (PLUGIN + ".seq")
@@ -231,18 +232,30 @@ def verify(data, output, vendors):
                                   (*MASTERS, PLUGIN), {}) for tag, form, raw in stream}
     if len(records_by_id) != 2 * len(SKILLS) + 2 + len(vendors):
         raise ValueError("Wrong record count")
+    originals = load_plugins(data, MASTERS, {b"CONT", b"ALCH"})
+    loaded_effects = set()
+    for form, entry in records_by_id.items():
+        if entry.tag == b"MGEF":
+            loaded_effects.add(u(form))
+        if entry.tag == b"ALCH" and entry.first(b"EFID") not in loaded_effects:
+            raise ValueError(f"Manual precedes its effect: {entry}")
     for i, (skill, _, stock_id, points) in enumerate(SKILLS):
         manual = LOCAL | (0x810 + 2 * i)
         stock = records_by_id[manual]
         effect = records_by_id[manual + 1]
+        # Barter dereferences the selected effect without a null check.
+        original = originals[MASTERS[0], stock_id]
+        if (stock.tag != b"ALCH" or tuple(stock.fields) != tuple(original.fields)
+                or stock.fields[b"EFID"] != [u(manual + 1)]
+                or stock.fields[b"EFIT"] != original.fields[b"EFIT"]):
+            raise ValueError(f"Manual layout differs from Master book for {skill}")
         if stock.first(b"EFID") != u(manual + 1) or effect.first(b"VMAD") != vmad("EU_MasterworkManual", {
             "Training": QUEST, "Manual": manual, "MasterBook": stock_id, "Points": points, "Skill": skill,
         }):
             raise ValueError(f"Incorrect record binding for {skill}")
-    original_chests = load_plugins(data, MASTERS, {b"CONT"})
     for _, form, _ in vendors:
         chest = records_by_id[form]
-        original = original_chests[chest.key]
+        original = originals[chest.key]
         entries = chest.fields[b"CNTO"]
         count = len(original.fields[b"CNTO"])
         if entries[:count] != original.fields[b"CNTO"] or chest.first(b"COCT") != u(len(entries)):

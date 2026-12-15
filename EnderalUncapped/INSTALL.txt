@@ -1,4 +1,8 @@
-Enderal Uncapped 0.2.0
+Enderal Uncapped 0.2.1
+
+For the 0.2.0 With Manuals barter crash, replace the ESP in place with
+the 0.2.1 version while the game is closed. Keep the plugin enabled.
+All existing manual and quest IDs are unchanged.
 
 Requires Steam Enderal Special Edition 2.1.4.4 on runtime 1.7.104.0
 and the bundled SKSE. Install the ZIP through a mod manager or extract

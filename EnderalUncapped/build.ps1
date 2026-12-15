@@ -10,7 +10,8 @@ param(
 $ErrorActionPreference = 'Stop'
 $project = $PSScriptRoot
 $build = Join-Path $project 'local'
-$stage = Join-Path $build 'package-0.2.0'
+$version = '0.2.1'
+$stage = Join-Path $build "package-$version"
 $output = Join-Path $project 'Data\SKSE\Plugins'
 $dist = Join-Path $project 'dist'
 New-Item -ItemType Directory -Force $output, $build, $dist, $stage | Out-Null
@@ -70,8 +71,8 @@ foreach ($script in 'EU_ManualTraining', 'EU_MasterworkManual') {
 }
 $core = @((Join-Path $stage 'SKSE'), $instructions)
 $complete = $core + @((Join-Path $stage 'Scripts'), (Join-Path $stage 'SEQ'), (Join-Path $stage "$plugin.esp"))
-$coreArchive = Join-Path $dist 'Enderal-Uncapped-0.2.0-Core.zip'
-$fullArchive = Join-Path $dist 'Enderal-Uncapped-0.2.0-With-Manuals.zip'
+$coreArchive = Join-Path $dist "Enderal-Uncapped-$version-Core.zip"
+$fullArchive = Join-Path $dist "Enderal-Uncapped-$version-With-Manuals.zip"
 Compress-Archive -LiteralPath $core -DestinationPath $coreArchive -Force
 Compress-Archive -LiteralPath $complete -DestinationPath $fullArchive -Force
 $coreArchive

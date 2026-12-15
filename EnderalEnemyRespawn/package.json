@@ -1,8 +1,9 @@
 {
-  "archive": "Enderal-Enemy-Respawn-0.2.0-preview",
+  "archive": "Enderal-Enemy-Respawn-0.4.0-preview",
   "files": [
     "Enderal Enemy Respawn.esp",
     "Scripts/EER_PlayerAlias.pex",
+    "Scripts/EER_Progression.pex",
     "SEQ/Enderal Enemy Respawn.seq"
   ]
 }
