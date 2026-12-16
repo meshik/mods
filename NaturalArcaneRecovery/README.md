@@ -1,6 +1,6 @@
 # Passive Fever Recovery
 
-Turns Blessing of the Discipline into passive Arcane Fever recovery, with configurable Magicka, Mentalism, and Light Magic scaling. **v0.9 RC1** uses two-column Recovery and Scaling pages and keeps routine startup, eligibility, and recovery messages off the HUD.
+Turns Blessing of the Discipline into passive Arcane Fever recovery, with configurable Magicka, Mentalism, and Light Magic scaling. **v0.9 RC2** passes the blessing as a Form to HasSpell so the controller can verify removal and restoration without a type mismatch. The conversion uses a local variable and adds no saved fields.
 
 - [Install and smoke test](INSTALL.txt)
 - Build the installer from the repository root with `python tools/package_mod.py NaturalArcaneRecovery`. It writes the versioned ZIP to this project's `dist/`.

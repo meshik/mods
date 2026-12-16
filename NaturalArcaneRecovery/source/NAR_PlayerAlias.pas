@@ -436,6 +436,7 @@
             .local prior Float
             .local b Bool
             .local known Bool
+            .local blessingForm Form
             .local owns Bool
             .local required Bool
             .local msg String
@@ -468,7 +469,8 @@
             COMPAREEQ b memory None
             JUMPT b label13
             CALLMETHOD GetValue ::Status_var prior
-            CALLMETHOD HasSpell p known blessing
+            CAST blessingForm blessing
+            CALLMETHOD HasSpell p known blessingForm
             CALLMETHOD ReadSetting self value 2057 1.0 0.0 1.0
             COMPAREGT required value 0.0
             ASSIGN owns False
@@ -508,7 +510,7 @@
             label8:
             JUMPF known label9
             CALLMETHOD RemoveSpell p b blessing
-            CALLMETHOD HasSpell p known blessing
+            CALLMETHOD HasSpell p known blessingForm
             JUMPT known label14
             ASSIGN suppressed True
             CALLMETHOD SetStatus self ::NoneVar 1.0
@@ -571,7 +573,7 @@
             JUMPF suppressed label17
             JUMPT known label16
             CALLMETHOD AddSpell p b blessing False
-            CALLMETHOD HasSpell p known blessing
+            CALLMETHOD HasSpell p known blessingForm
             JUMPF known label18
             label16:
             ASSIGN suppressed False

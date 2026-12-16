@@ -1,4 +1,4 @@
-Lorica Redone Stability and Persistence v2 RC10
+Lorica Redone Stability and Persistence v2 RC11
 Enderal Special Edition 2.1.4.4, Steam runtime 1.7.104
 
 Install Lorica Redone 4.0.1 and its dependencies first. Install this ZIP as a

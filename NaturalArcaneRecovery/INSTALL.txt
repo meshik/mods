@@ -1,4 +1,4 @@
-Passive Fever Recovery v0.9 RC1
+Passive Fever Recovery v0.9 RC2
 Enderal Special Edition 2.1.4.4, Steam runtime 1.7.104
 
 Install the ZIP and enable NaturalArcaneRecovery.esp. Manual installation uses

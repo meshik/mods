@@ -122,7 +122,8 @@ Function Refresh()
         Return
     EndIf
     Float prior = Status.GetValue()
-    Bool known = p.HasSpell(blessing)
+    Form blessingForm = blessing
+    Bool known = p.HasSpell(blessingForm)
     Bool required = ReadSetting(0x809, 1.0, 0.0, 1.0) > 0.0
     Bool owns = False
     If memory != None
@@ -139,7 +140,7 @@ Function Refresh()
         If suppressed
             If !known
                 p.AddSpell(blessing, False)
-                If !p.HasSpell(blessing)
+                If !p.HasSpell(blessingForm)
                     SetStatus(-3.0)
                     lastDay = now
                     Return
@@ -167,7 +168,7 @@ Function Refresh()
     EndIf
     If known
         p.RemoveSpell(blessing)
-        If p.HasSpell(blessing)
+        If p.HasSpell(blessingForm)
             SetStatus(-2.0)
             lastDay = now
             Return

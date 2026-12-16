@@ -1,11 +1,11 @@
 # Lorica Redone Stability and Persistence
 
-Enderal SE patch for **Lorica Redone 4.0.1**. **v2 RC10** moves summon upkeep to the player alias. It includes RC9's live spell registration, RC8's quiet load and RC7's upkeep reconciliation.
+Enderal SE patch for **Lorica Redone 4.0.1**. **v2 RC11** converts the player to ObjectReference for effect scans and the upkeep script to Quest for bulk registration locks. Both conversions use local variables. It includes RC10's player alias for summons, RC9's live spell registration, RC8's quiet load and RC7's upkeep reconciliation.
 
 - [Install and smoke test](INSTALL.txt)
 - Build the local overlay by passing the historical RC3, combined RC6, and RC7 ZIPs, in that order, to `python LoricaRedonePatch/tools/import_patch.py`. The importer selects seven scripts and two default MCM configuration files. It writes to `LoricaRedonePatch/local/Data/`.
 - Run `python LoricaRedonePatch/tools/quiet_load.py --pex path/to/pex.exe` to stage RC8. Then run `build_live_registration.py` from `tools/` with SkQE, the matching Enderal and extender source directories, the installed MCM Helper BSA and the Skyrim flags file. See its `--help` for the arguments.
-- Run `python LoricaRedonePatch/tools/build_summons.py --pex path/to/pex.exe` on the staged RC9 files, then run `python LoricaRedonePatch/tests/test_summons.py path/to/pex.exe LoricaRedonePatch/local/Data/Scripts/AIX_UpkeepPlayerScript.pex`.
+- Run `python LoricaRedonePatch/tools/build_summons.py --pex path/to/pex.exe` on the staged RC9 files. Apply `python LoricaRedonePatch/tools/build_typed_calls.py --pex path/to/pex.exe` to RC10, then run `python LoricaRedonePatch/tests/test_summons.py path/to/pex.exe LoricaRedonePatch/local/Data/Scripts/AIX_UpkeepPlayerScript.pex`.
 - Run `python tools/package_mod.py LoricaRedonePatch` for the complete overlay ZIP. Install Lorica Redone 4.0.1 first. The previous patch archives are build inputs only.
 - `Developer/` preserves the historical RC7 patch logic and mock-VM tests. Re-running those older tools requires the original RC5 development tree with its assembler and reference inputs. The consolidated installer can be reproduced from the three release archives without RC5.
 
