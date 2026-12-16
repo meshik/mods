@@ -1,4 +1,4 @@
-Enderal Talent Rotation 0.5.0 preview 6
+Enderal Talent Rotation 0.5.0 preview 7
 
 Target
   Steam Enderal Special Edition 2.1.4.4, Skyrim SE runtime 1.7.104.0.
@@ -22,7 +22,16 @@ Selecting talents
   Open the MCM after learning a talent and select it to join the rotation.
   Dangerous - Area Effects groups Shock Nova, Archaic Might, Flash Powder,
   Fire Arrow, Call of the Hunt and Detoxification below other learned talents.
-  Highlight a talent to read its warning. There is no bystander check.
+  Highlight a talent to read its warning.
+
+  Protect nearby friendlies defaults to on. It skips these six talents when
+  a living, loaded ally or neutral actor (including creatures and summons)
+  is within 2400 game units of you. Adjust Friendly check radius from 600
+  to 3600 units. Other talents continue and skipped casts spend no cooldown.
+  The check runs only at activation. Smaller radii can miss bystanders.
+  Watch for late arrivals, lingering effects and distant Fire Arrow impacts.
+  Manual casts are unaffected.
+
   Previous choices are retained. New choices start off. Well of Life fires
   when ready in combat and can force third person on bleedout. Shock Nova
   and Archaic Might can hit bystanders. Eye of the Storm slows time.
@@ -53,6 +62,10 @@ Smoke test
      Toggle one from each group and confirm selection survives reopening.
   8. Check stance persistence, Fire Arrow ammo restoration, one recall per
      fight and form-specific selections across a manual transformation.
+  9. With protection on, select Shock Nova and Focus near a friendly actor.
+     Confirm Focus can fire while Shock Nova stays ready. Move away from
+     friendlies in combat and confirm Shock Nova resumes. Check the radius
+     and toggle survive reload and reset restores protection at 2400 units.
 
 Upgrade and removal
   Replace earlier previews as a complete set while the game is closed.

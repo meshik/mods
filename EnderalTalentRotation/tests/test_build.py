@@ -112,6 +112,28 @@ class PapyrusContractTests(unittest.TestCase):
         self.assertIn("talentOptions[i] = AddToggleOption", group)
         self.assertIn("If regular + dangerous == 0", self.script)
 
+    def test_bystander_check_only_for_ready_dangerous_talents(self):
+        scan = self.script.split("Bool Function HasNearbyBystander()", 1)[1].split("EndFunction", 1)[0]
+        self.assertIn("FindAllReferencesOfFormType(Player, 62, checkRadius)", scan)
+        self.assertIn("other != Player && !other.IsDead() && !other.IsDisabled() && !other.IsHostileToActor(Player)", scan)
+        commit = self.script.split("Bool Function CanCommit", 1)[1].split("EndFunction", 1)[0]
+        guard = 'protectBystanders && AreaWarning(slot) != "" && (areaBlocked || HasNearbyBystander())'
+        self.assertLess(commit.index("!CanApply("), commit.index(guard))
+        self.assertIn("areaBlocked = True", commit.split(guard)[1].split("Return False")[0])
+        tick = self.script.split("Float Function Tick", 1)[1].split("EndFunction", 1)[0]
+        self.assertLess(tick.index("areaBlocked = False"), tick.index("While visited"))
+        self.assertLess(self.bridge.index("If remaining > 0.0"), self.bridge.index("controller.CanCommit("))
+        self.assertLess(self.bridge.index("controller.CanCommit("), self.bridge.index("CooldownShouts[index] = talent"))
+
+    def test_protection_defaults_and_reset(self):
+        reset = self.script.split("If option == resetOption", 1)[1].split("EndIf", 1)[0]
+        for setting in ("protectBystanders = True", "checkRadius = 2400.0"):
+            self.assertIn(setting, self.script.split("Int Function GetVersion")[0])
+            self.assertIn(setting, reset)
+        self.assertIn("protectBystanders = !protectBystanders", self.script)
+        self.assertIn("checkRadius = value", self.script)
+        self.assertIn("SetSliderDialogRange(600.0, 3600.0)", self.script)
+
     def test_guarded_self_casts(self):
         self.assertIn("!originalSpell.IsHostile() || slot == 6 || slot == 7 || slot == 18", self.script)
         self.assertIn("!base.IsEssential() && !base.IsProtected()", self.script)

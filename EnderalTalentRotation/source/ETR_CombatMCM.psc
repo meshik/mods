@@ -30,6 +30,11 @@ Int delayOption
 Int clearOption
 Int resetOption
 Int[] talentOptions
+Bool protectBystanders = True
+Float checkRadius = 2400.0
+Int protectOption
+Int radiusOption
+Bool areaBlocked
 
 Int Function GetVersion()
     Return 1
@@ -204,6 +209,20 @@ Bool Function ControlsReady()
     Return !Utility.IsInMenuMode() && !UI.IsMenuOpen("Console") && !UI.IsMenuOpen("Dialogue Menu") && !UI.IsMenuOpen("Loading Menu") && !UI.IsMenuOpen("Journal Menu") && !UI.IsMenuOpen("InventoryMenu") && !UI.IsMenuOpen("MagicMenu") && !UI.IsMenuOpen("FavoritesMenu") && !UI.IsMenuOpen("MapMenu") && !UI.IsMenuOpen("TweenMenu") && !UI.IsMenuOpen("ContainerMenu") && !UI.IsMenuOpen("BarterMenu") && !UI.IsMenuOpen("Crafting Menu")
 EndFunction
 
+Bool Function HasNearbyBystander()
+    ; ACHR (62) includes creatures and summons. Keep the loaded references local.
+    ObjectReference[] nearby = PO3_SKSEFunctions.FindAllReferencesOfFormType(Player, 62, checkRadius)
+    Int i = nearby.Length
+    While i > 0
+        i -= 1
+        Actor other = nearby[i] as Actor
+        If other && other != Player && !other.IsDead() && !other.IsDisabled() && !other.IsHostileToActor(Player)
+            Return True
+        EndIf
+    EndWhile
+    Return False
+EndFunction
+
 Bool Function CanCommit(Int slot, Int token, Shout talent, Spell originalSpell)
     If token != generation || !watching || !Player.IsInCombat() || !ControlsReady()
         Return False
@@ -215,6 +234,12 @@ Bool Function CanCommit(Int slot, Int token, Shout talent, Spell originalSpell)
         If ShoutInputDown() || Player.GetAnimationVariableBool("IsShouting") || (manualShout == talent && Utility.GetCurrentRealTime() < manualUntil)
             Return False
         EndIf
+    EndIf
+    ; Only scan for ready area talents. Reuse a veto for the rest of this tick.
+    If protectBystanders && AreaWarning(slot) != "" && (areaBlocked || HasNearbyBystander())
+        areaBlocked = True
+        rotationStatus = "Area talents held near bystanders"
+        Return False
     EndIf
     Return originalSpell == talent.GetNthSpell(0) && token == generation && watching && Player.IsInCombat()
 EndFunction
@@ -287,6 +312,7 @@ Float Function Tick(Int token)
     Int visited = 0
     waitFor = 0.65
     rotationStatus = "Watching native cooldowns"
+    areaBlocked = False
     While visited < count && watching && token == generation
         Int slot = (nextSlot + visited) % count
         Shout talent = ReviewedTalents.GetAt(slot) as Shout
@@ -344,6 +370,8 @@ Event OnPageReset(String page)
     AddTextOption("Emergency disable", "F10", OPTION_FLAG_DISABLED)
     sneakOption = AddToggleOption("Pause while sneaking", pauseSneaking)
     drawnOption = AddToggleOption("Require weapons drawn", requireDrawn)
+    protectOption = AddToggleOption("Protect nearby friendlies", protectBystanders)
+    radiusOption = AddSliderOption("Friendly check radius", checkRadius, "{0} units")
     delayOption = AddSliderOption("Combat start delay", entryDelay, "{1} s")
     clearOption = AddTextOption("Clear selection", "Clear")
     resetOption = AddTextOption("Reset settings and selection", "Reset")
@@ -396,13 +424,21 @@ Int Function ShowTalentGroup(Bool dangerous, String heading)
 EndFunction
 
 Event OnOptionHighlight(Int option)
+    If option == protectOption || option == radiusOption
+        SetInfoText("Skip dangerous talents when living allies or neutral actors are within this distance of you. Checks only at activation. Fire Arrow impacts and lingering effects can still hit bystanders.")
+        Return
+    EndIf
     Int slot = talentOptions.Find(option)
     If slot == 5 ; Well of Life
         SetInfoText("Protects you from a lethal blow while active. Reviving pushes nearby actors back and switches to third person.")
     ElseIf slot >= 0
         String warning = AreaWarning(slot)
         If warning != ""
-            SetInfoText(warning + " Automation does not check for bystanders.")
+            If protectBystanders
+                SetInfoText(warning + " Checks around you only at activation.")
+            Else
+                SetInfoText(warning + " Friendly check is off.")
+            EndIf
         EndIf
     EndIf
 EndEvent
@@ -414,12 +450,16 @@ Event OnOptionSelect(Int option)
         pauseSneaking = !pauseSneaking
     ElseIf option == drawnOption
         requireDrawn = !requireDrawn
+    ElseIf option == protectOption
+        protectBystanders = !protectBystanders
     ElseIf option == clearOption || option == resetOption
         choices = New Shout[32]
         If option == resetOption
             enabled = False
             pauseSneaking = True
             requireDrawn = True
+            protectBystanders = True
+            checkRadius = 2400.0
             entryDelay = 2.0
         EndIf
     Else
@@ -458,6 +498,11 @@ Event OnOptionSliderOpen(Int option)
         SetSliderDialogDefaultValue(2.0)
         SetSliderDialogRange(0.0, 30.0)
         SetSliderDialogInterval(0.5)
+    ElseIf option == radiusOption
+        SetSliderDialogStartValue(checkRadius)
+        SetSliderDialogDefaultValue(2400.0)
+        SetSliderDialogRange(600.0, 3600.0)
+        SetSliderDialogInterval(100.0)
     EndIf
 EndEvent
 
@@ -466,5 +511,9 @@ Event OnOptionSliderAccept(Int option, Float value)
         entryDelay = value
         generation += 1
         SetSliderOptionValue(option, value, "{1} s")
+    ElseIf option == radiusOption
+        checkRadius = value
+        generation += 1
+        SetSliderOptionValue(option, value, "{0} units")
     EndIf
 EndEvent
