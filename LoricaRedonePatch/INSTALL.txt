@@ -1,10 +1,13 @@
-Lorica Redone Stability and Persistence v2 RC9
+Lorica Redone Stability and Persistence v2 RC10
 Enderal Special Edition 2.1.4.4, Steam runtime 1.7.104
 
 Install Lorica Redone 4.0.1 and its dependencies first. Install this ZIP as a
 separate overlay with higher file priority. For a manual install, close
 Enderal, back up the previous matching files and a save plus SKSE co-save,
 then extract the archive root into Data. Keep Lorica Redone.esp enabled.
+Let Lorica_Redone_DISTR.ini override the original dummy spell rule. The
+player alias now handles summon upkeep. Keep the scripts and INI together.
+Existing saves can retain old registrations. This installer leaves them intact.
 
 Requirements
   Lorica Redone 4.0.1, SKSE, SkyUI, MCM Helper, PapyrusUtil, Papyrus Extender,
@@ -19,6 +22,9 @@ Smoke test
   If the selected rank is already active or being cast, try after it ends.
   Lorica's full cost refresh and blacklist edits retain their existing guards.
   Try an eligible summon or bound spell separately if you use them.
+  Check that unrelated kills leave upkeep unchanged. Let a maintained summon
+  die, then end a reanimation. Confirm that upkeep clears for expired spells
+  and active buffs remain. Save, reload, and repeat.
 
 Credits
   Y3sMan created Lorica Redone. Aix created the original Lorica.

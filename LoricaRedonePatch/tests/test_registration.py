@@ -55,7 +55,7 @@ class MockEngine:
     def run(self, name, *args):
         body = FUNCTIONS[name.casefold()]
         params = [p["name"] for p in body["params"]]
-        values = dict(zip(params, args, strict=True))
+        values = {**getattr(self, "fields", {}), **dict(zip(params, args, strict=True))}
         types = {local["name"]: local["type"].casefold() for local in body["locals"]}
 
         def resolve(a):
@@ -92,6 +92,10 @@ class MockEngine:
                 return v[0]
             elif op == "ARRAYCREATE":
                 values[a[0]["id"]] = [""] * v[1]
+            elif op == "ARRAYLENGTH":
+                values[a[0]["id"]] = len(v[1] or [])
+            elif op == "ARRAYGETELEMENT":
+                values[a[0]["id"]] = v[1][v[2]]
             elif op == "PROPGET":
                 values[a[2]["id"]] = self.properties[(v[1], a[0]["id"])]
             elif op == "CALLSTATIC":

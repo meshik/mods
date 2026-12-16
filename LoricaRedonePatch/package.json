@@ -1,7 +1,8 @@
 {
-  "archive": "Lorica-Redone-Stability-and-Persistence-v2-RC9",
+  "archive": "Lorica-Redone-Stability-and-Persistence-v2-RC10",
   "runtime": "local/Data",
   "files": [
+    "Lorica_Redone_DISTR.ini",
     "MCM/Config/Lorica Redone/config.json",
     "MCM/Config/Lorica Redone/settings.ini",
     "Scripts/AIX_UpkeepCompatibilityScript.pex",
